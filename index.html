@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Intruder Alarm Lab: interactive practice for J6S4 33 Intruder and Hold-Up Alarm Systems Installation, New College Lanarkshire.">
+<meta name="theme-color" content="#1c3d34">
+<title>The Intruder Alarm Lab</title>
+<style>
+
+:root {
+  --ink: #1c1915;
+  --paper: #f4f0e6;
+  --card: #fffdf8;
+  --green: #1c3d34;
+  --green-2: #2f6a56;
+  --gold: #c6a15b;
+  --brass: #a67c45;
+  --bad: #8d1d18;
+  --ok: #1e6b3a;
+  --warn: #8a5a10;
+  --line: #d9d0c1;
+  --shadow: 0 8px 24px rgba(40, 30, 15, .12);
+  font-family: Calibri, "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+body { font-size: 17px; line-height: 1.45; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid #0b6b4f; outline-offset: 2px; }
+.top {
+  background: var(--green);
+  color: #f6f1e6;
+  padding: 14px 22px 12px;
+  border-bottom: 5px solid var(--gold);
+}
+.top h1 { margin: 0; font-size: 28px; letter-spacing: .02em; font-weight: 700; }
+.top p { margin: 4px 0 0; color: #e4dcc8; font-size: 15px; }
+.top .row { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: end; }
+.who { text-align: right; font-size: 14px; color: #f0e6cf; }
+.who strong { color: white; }
+.layout { display: grid; grid-template-columns: 230px 1fr; min-height: calc(100vh - 92px); }
+.nav { background: #efe8da; border-right: 1px solid var(--line); padding: 12px; }
+.nav button {
+  display: block; width: 100%; text-align: left; margin: 0 0 6px; padding: 8px 10px;
+  background: transparent; border: 1px solid transparent; border-radius: 8px;
+}
+.nav button.on { background: white; border-color: var(--gold); font-weight: 700; }
+.nav button small { display: block; color: #5c564c; font-weight: 400; }
+.nav .pip { float: right; font-size: 12px; background: var(--green); color: white; border-radius: 99px; padding: 1px 7px; }
+.nav .pip.wait { background: #c4b8a4; }
+main { padding: 16px 18px 40px; min-width: 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 14px 16px; }
+.grid-missions { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+.mission-card { text-align: left; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; box-shadow: var(--shadow); }
+.mission-card strong { display: block; font-size: 16px; }
+.mission-card span { color: #5c564c; font-size: 14px; }
+.kicker { color: var(--green-2); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; font-size: 13px; }
+h2 { margin: 0 0 8px; font-size: 26px; line-height: 1.2; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: start; }
+.toolbar, .tray { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.toolbar button, .tray button, .btn {
+  background: white; border: 1px solid #c9bfae; border-radius: 8px; padding: 6px 10px;
+}
+.btn.primary, button.primary { background: var(--green); color: white; border-color: var(--green); }
+.btn.bad, button.bad { background: var(--bad); color: white; border-color: var(--bad); }
+.btn.gold, button.gold { background: #f3e2bc; border-color: var(--gold); }
+.swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #333; padding: 0; }
+.swatch.on { outline: 3px solid var(--green); }
+.board-wrap { overflow: auto; max-width: 100%; border-radius: 12px; }
+.board {
+  position: relative; min-height: 760px; min-width: 980px;
+  background-color: #d7b57a;
+  background-image:
+    repeating-linear-gradient(90deg, rgba(80, 45, 15, .05) 0 2px, transparent 2px 11px),
+    linear-gradient(#e7cb93, #c79a55);
+  box-shadow: inset 0 0 0 10px #8a6438, inset 0 0 50px rgba(70, 40, 10, .25);
+}
+.wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wires path.hit { pointer-events: stroke; cursor: pointer; fill: none; stroke: transparent; stroke-width: 14; }
+.wires path.vis { fill: none; stroke-width: 3.5; stroke-linecap: round; }
+.wires path.vis.sel { stroke-width: 6; }
+.wires text { font-size: 11px; fill: #1c1915; font-family: Calibri, Carlito, sans-serif; }
+.dev {
+  position: absolute; width: 200px; background: #f7f3ea; border: 1px solid #6d6458;
+  border-radius: 10px; box-shadow: 2px 3px 0 rgba(40, 30, 15, .25); z-index: 2;
+}
+.dev.sel { outline: 3px solid #0b6b4f; }
+.dev header {
+  background: #2a2a28; color: #f4efe4; border-radius: 9px 9px 0 0; padding: 6px 8px; cursor: grab; font-size: 14px;
+}
+.dev header small { display: block; color: #c9bfae; font-weight: 400; }
+.dev .body { padding: 8px; font-size: 13px; }
+.terms { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 8px 8px; }
+.term {
+  background: radial-gradient(circle at 40% 35%, #f0d7a4, var(--brass));
+  border: 1px solid #5c431c; border-radius: 6px; padding: 3px 6px; font-size: 12px; font-weight: 700;
+}
+.term.hot { outline: 3px solid #c2410c; }
+.term.probe-red { box-shadow: 0 0 0 3px #c62828; }
+.term.probe-black { box-shadow: 0 0 0 3px #111; }
+.face { display: flex; gap: 8px; align-items: center; min-height: 36px; }
+.lamp { width: 18px; height: 18px; border-radius: 50%; background: #444; box-shadow: inset 0 0 0 2px #222; }
+.lamp.on { background: #d32f2f; box-shadow: 0 0 10px #ff8a80; }
+.lamp.green.on { background: #2e7d32; box-shadow: 0 0 10px #a5d6a7; }
+.led-dot { width: 16px; height: 16px; border-radius: 50%; background: #5d4037; }
+.led-dot.on { background: #ffeb3b; box-shadow: 0 0 12px #fff176; }
+.pill { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 700; background: #eee; }
+.pill.bad { background: #f8d0cc; color: var(--bad); }
+.pill.ok { background: #d9f0e0; color: var(--ok); }
+.pill.warn { background: #fff1d6; color: var(--warn); }
+.aside { position: sticky; top: 8px; }
+.aside h3 { margin: 0 0 6px; font-size: 16px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+.tabs button { border: 1px solid var(--line); background: #f7f3ea; border-radius: 8px 8px 0 0; padding: 6px 8px; }
+.tabs button.on { background: white; border-bottom-color: white; font-weight: 700; }
+.prose p { margin: 0 0 8px; }
+.prose li { margin: 0 0 4px; }
+.q { margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.q label { display: block; margin: 4px 0; }
+.msg { padding: 8px 10px; border-radius: 8px; margin: 6px 0; background: #f7f1e4; }
+.msg.bad, .msg.crit { background: #fde8e6; border: 1px solid #e7b2ad; }
+.msg.warn { background: #fff6e0; border: 1px solid #efd7a4; }
+.msg.ok { background: #e5f6ea; border: 1px solid #b7e0c2; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 6px 8px; vertical-align: top; }
+.hero-door {
+  display: flex; gap: 16px; align-items: center; background: #241f1b; color: #f6f1e6;
+  border-radius: 12px; padding: 10px 14px; margin-bottom: 8px;
+}
+.door-svg { width: 74px; height: 90px; }
+.hero-door strong { font-size: 22px; letter-spacing: .04em; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px dashed #8d8376; background: #fff; border-radius: 8px; padding: 6px 8px; text-align: left; max-width: 280px; }
+.chip.on { border-style: solid; border-color: var(--green); background: #e7f3ee; }
+.id-card { min-height: 92px; background: white; border: 1px dashed #b5ab9d; border-radius: 10px; padding: 8px; }
+.id-card.filled { border-style: solid; border-color: var(--green-2); }
+.log { max-height: 220px; overflow: auto; background: #1d1c1a; color: #e8ffe8; font-family: Consolas, "Courier New", monospace; font-size: 13px; padding: 8px; border-radius: 8px; }
+.chain { background: white; border-radius: 10px; padding: 8px; }
+.meter-read { font-weight: 700; min-width: 180px; }
+footer.site { padding: 12px 18px 24px; color: #5c564c; font-size: 14px; }
+#print-sheet { display: none; }
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 1fr; }
+  .nav { display: flex; gap: 6px; overflow: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+  .nav button { width: auto; white-space: nowrap; }
+  .work { grid-template-columns: 1fr; }
+  .aside { position: static; }
+  .who { text-align: left; }
+}
+@media print {
+  .top, .nav, .no-print, footer.site { display: none !important; }
+  #print-sheet { display: block !important; }
+  body { background: white; }
+  .layout { display: block; }
+  main { padding: 0; }
+}
+
+
+/* Phone-first wiring bench. The page itself does not scroll sideways. */
+html, body { overflow-x: hidden; max-width: 100%; }
+body { font-family: Calibri, "Segoe UI", Arial, sans-serif; }
+button, .term, label, summary { touch-action: manipulation; }
+input, select, textarea { font-size: 16px; max-width: 100%; min-height: 44px; }
+input[type="checkbox"], input[type="radio"] { min-height: 22px; width: 22px; height: 22px; flex: none; }
+.layout, main, .nav, .card, .work, .board-wrap, .aside { min-width: 0; max-width: 100%; }
+.nav button { min-height: 44px; }
+.btn, .toolbar button, .tray button, .tabs button {
+  min-height: 44px;
+  padding: 8px 12px;
+}
+.q label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px;
+  margin: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+}
+.grid-missions { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); }
+.board-wrap { overflow: visible; max-width: 100%; }
+.board {
+  position: relative;
+  min-height: 0;
+  min-width: 0 !important;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+.wires { z-index: 1; }
+.wires path.vis { stroke-width: 4; }
+.wires path.hit { stroke-width: 22; }
+.dev {
+  position: relative;
+  width: auto;
+  max-width: 100%;
+  left: auto;
+  top: auto;
+  z-index: 2;
+}
+.dev header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: flex-start;
+  cursor: default;
+}
+.dev header small { font-size: 13px; line-height: 1.35; }
+.dev-title { flex: 1 1 160px; min-width: 0; }
+.nudge { display: flex; flex-wrap: wrap; gap: 4px; }
+.nudge .btn { background: #fff; color: #1c1915; }
+.terms { gap: 8px; padding: 0 10px 10px; }
+.term {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 12px;
+  font-size: 16px;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  scroll-margin-top: 120px;
+  scroll-margin-bottom: 16px;
+}
+.term.hot { outline: 4px solid #c2410c; background: #ffe0b2; }
+.term.aim { outline: 3px solid #0b6b4f; }
+.pips { display: flex; gap: 3px; }
+.pip-wire {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid #333;
+}
+.wirebar { margin-bottom: 8px; }
+.tool-block { margin-bottom: 6px; }
+.tool-label { display: block; font-size: 13px; font-weight: 700; color: #5c564c; letter-spacing: .04em; text-transform: uppercase; }
+.tool-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+.swatch {
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.btn.cable.on, .swatch.on { outline: 3px solid #0b6b4f; outline-offset: 2px; }
+.btn.cable.on { background: var(--green); color: white; border-color: var(--green); }
+.wire-status {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+}
+.wire-status.pending { border-color: #c2410c; background: #fff4e8; }
+.status-meta { display: block; margin-top: 4px; color: #5c564c; font-size: 14px; }
+.jump { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.wire-list h3, .check-panel h3, .kb-wire summary { margin: 0 0 6px; }
+.wire-row {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  background: white;
+  border: 1px solid #c9bfae;
+  border-radius: 8px;
+}
+.wire-row span { flex: 1; min-width: 0; }
+.kb-wire { margin-top: 8px; }
+.kb-wire summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.kb-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+.kb-row label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 180px; }
+.kb-row select { width: 100%; }
+.check-panel { margin-top: 8px; }
+.bench-empty { margin: 8px; background: rgba(255,255,255,.75); border-radius: 8px; padding: 10px; }
+.chain-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chain-box {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+}
+.chain-box small { display: block; font-weight: 500; color: #e7d7a8; }
+.chain-box.g { background: #1c3d34; }
+.chain-box.d { background: #2a2a28; }
+.chain-box.e { background: #1b5e20; }
+.chain-box.f { background: #b71c1c; }
+.chain-box.m { background: #4e342e; }
+.table-wrap { width: 100%; max-width: 100%; overflow-x: auto; }
+table { min-width: 100%; }
+.log { overflow-wrap: anywhere; white-space: pre-wrap; }
+.kp-grid { display: grid; grid-template-columns: repeat(3, 48px); gap: 6px; }
+.kp { width: 48px; height: 48px; min-height: 48px; padding: 0; }
+.kp-buffer { font-family: Consolas, "Courier New", monospace; font-size: 22px; letter-spacing: .2em; }
+.chip { min-height: 44px; padding: 10px 12px; max-width: 100%; }
+.id-card { padding: 12px; }
+.who-mode-btn { min-height: 44px; background: transparent; color: #f6f1e6; border: 1px solid #e7d7a8; border-radius: 8px; padding: 8px 12px; }
+#pin-row { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#pin-row input { width: min(100%, 200px); }
+@media (min-width: 900px) {
+  .board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    align-items: start;
+  }
+}
+.dev .blurb { margin: 0 10px 10px; font-size: 14px; }
+.dev .blurb summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.who-fields { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; justify-content: flex-end; }
+.who-fields label { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.who-fields input { width: 160px; }
+@media (max-width: 720px) {
+  .top h1 { font-size: 22px; }
+  .top { padding: 12px; }
+  .who { text-align: left; }
+  .who-fields { justify-content: stretch; }
+  .who-fields label { flex: 1 1 140px; }
+  .who-fields input { width: 100% !important; }
+  main { padding: 12px 12px 48px; }
+  h2 { font-size: 22px; }
+  .work.tasks-first { display: flex; flex-direction: column; }
+  .work.tasks-first .aside { order: -1; }
+  input[type="text"], input:not([type]), input[type="password"], input[type="number"], select {
+    max-width: 100%;
+  }
+  input[type="number"] { width: 6.5rem !important; }
+}
+@media (max-width: 1100px) {
+  .nav button { min-height: 44px; }
+}
+
+/* Intruder Lab additions */
+.nav .grp { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #6b6253; margin: 10px 4px 4px; }
+.nav button span.o { display:inline-block; min-width: 26px; font-weight:700; color: var(--green-2); }
+.stack > * + * { margin-top: 12px; }
+.row2 { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; align-items: start; }
+@media (max-width: 900px) { .row2 { grid-template-columns: 1fr; } }
+.lead { font-size: 18px; margin: 0 0 8px; }
+.muted { color: #5c564c; font-size: 14px; }
+.note { font-size: 14px; background: #f3ecdc; border-left: 4px solid var(--gold); padding: 8px 10px; border-radius: 6px; margin: 8px 0; }
+.opt-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.opt-row .btn.on { background: var(--green); color: #fff; border-color: var(--green); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.meter {
+  background: #2b2a27; color: #b9f6ca; border-radius: 12px; padding: 10px 14px;
+  font-family: Consolas, "Courier New", monospace; box-shadow: inset 0 0 0 3px #111;
+}
+.meter .big { font-size: 34px; letter-spacing: .04em; }
+.meter small { color: #e0d8c4; font-family: Calibri, "Segoe UI", Arial, sans-serif; }
+.lcd {
+  background: #c8d6a8; color: #1d2a12; border: 3px solid #4a5530; border-radius: 8px; padding: 8px 10px;
+  font-family: Consolas, "Courier New", monospace; font-size: 17px; min-height: 64px; white-space: pre-wrap;
+}
+.kpad { display: grid; grid-template-columns: repeat(3, minmax(52px, 1fr)); gap: 6px; max-width: 260px; margin-top: 8px; }
+.kpad button { min-height: 48px; border-radius: 8px; border: 1px solid #8d8376; background: #fff; font-size: 18px; font-weight: 700; }
+.kpad button.wide { grid-column: span 3; }
+.kpad button.go { background: var(--green); color: #fff; }
+.kpad button.stop { background: var(--bad); color: #fff; }
+.zone-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.zone { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.zone.act { border-color: #c2410c; background: #fff4e8; }
+.zone .zt { font-size: 13px; color: #5c564c; }
+.zone .btn { margin-top: 6px; width: 100%; }
+.status-big { font-size: 22px; font-weight: 700; padding: 8px 12px; border-radius: 10px; margin-bottom: 8px; }
+.st-unset { background: #e5f6ea; color: var(--ok); }
+.st-set { background: #1c3d34; color: #fff; }
+.st-exit, .st-entry { background: #fff1d6; color: var(--warn); }
+.st-alarm { background: var(--bad); color: #fff; animation: flash 1s steps(2) infinite; }
+@keyframes flash { 50% { background: #c62828; } }
+.tasklist { list-style: none; padding: 0; margin: 0; }
+.tasklist li { padding: 6px 0 6px 30px; position: relative; border-bottom: 1px dashed var(--line); }
+.tasklist li::before { content: "○"; position: absolute; left: 6px; color: #8d8376; font-weight: 700; }
+.tasklist li.done::before { content: "✓"; color: var(--ok); }
+.tasklist li.done { color: var(--ok); }
+.bars { display: inline-flex; gap: 3px; align-items: flex-end; height: 22px; vertical-align: middle; }
+.bars i { display: block; width: 7px; background: #cfc6b6; border-radius: 2px; }
+.bars i.on { background: var(--green-2); }
+.calc input[type="number"] { width: 5.5rem; }
+.calc td, .calc th { padding: 4px 6px; }
+.calc input[type="text"] { width: 100%; min-width: 120px; }
+.result-box { background: #1c3d34; color: #fff; border-radius: 12px; padding: 12px 14px; }
+.result-box strong { color: #f3e2bc; font-size: 22px; }
+.result-box .step { display: block; margin: 2px 0; }
+.qcard { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: #fff; margin-bottom: 10px; }
+.qcard.right { border-color: #7cc596; background: #f2fbf5; }
+.qcard.wrong { border-color: #e7b2ad; background: #fff6f5; }
+.qcard .qn { font-weight: 700; }
+.qcard .choices { display: grid; gap: 6px; margin-top: 6px; }
+.qcard .choices button { text-align: left; min-height: 44px; padding: 8px 12px; border-radius: 8px; border: 1px solid #c9bfae; background: #fff; }
+.qcard .choices button.pick-right { background: #d9f0e0; border-color: var(--ok); font-weight: 700; }
+.qcard .choices button.pick-wrong { background: #f8d0cc; border-color: var(--bad); }
+.qcard .why { margin-top: 6px; font-size: 15px; }
+.scorebar { height: 12px; background: #e6dece; border-radius: 99px; overflow: hidden; }
+.scorebar i { display: block; height: 100%; background: var(--green-2); }
+.svgwrap svg { width: 100%; height: auto; display: block; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; }
+.arc { background: #14202b; color: #d7ecff; border-radius: 10px; padding: 8px 10px; font-family: Consolas, "Courier New", monospace; font-size: 13px; max-height: 240px; overflow: auto; white-space: pre-wrap; }
+.arc .c { color: #ff8a80; font-weight: 700; }
+.arc .u { color: #ffd180; }
+.arc .i { color: #a5d6a7; }
+.tech-table td.y { color: var(--bad); font-weight: 700; }
+.tech-table td.n { color: var(--ok); }
+.tech-table td.m { color: var(--warn); font-weight: 700; }
+.plan { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+.plan .room { background: #fff; border: 2px solid #8d8376; border-radius: 6px; padding: 8px; min-height: 92px; text-align: left; }
+.plan .room.on { outline: 3px solid var(--green); }
+.plan .room.hub { background: #1c3d34; color: #fff; }
+@media (max-width: 600px) { .plan { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+.sel-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.sel-row .lbl { flex: 1 1 220px; }
+.sel-row select { flex: 1 1 200px; }
+.sel-row.right { border-color: #7cc596; background: #f2fbf5; }
+.sel-row.wrong { border-color: #e7b2ad; background: #fff6f5; }
+.hero-in { display: flex; gap: 14px; align-items: center; background: #241f1b; color: #f6f1e6; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.hero-in svg { width: 70px; height: 70px; flex: none; }
+.hero-in strong { font-size: 20px; }
+.out-tag { display:inline-block; font-size:12px; font-weight:700; padding:1px 7px; border-radius:99px; background:#e7f3ee; color:var(--green-2); margin-right:4px; }
+.svgwrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.svgwrap svg { min-width: 560px; }
+@media (max-width: 1100px) { .nav .grp { display: none; } }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function () {
+"use strict";
+var KEY = "intruderLab.v1";
+var S = { name: "", cls: "", scores: {}, view: "home" };
+var SEC = {};      // id -> section {id, out, nav, title, kicker, render(el), stop()}
+var ORDER = [];
+var activeStop = null;
+
+function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function $(sel, root) { return (root || document).querySelector(sel); }
+function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function fmtOhm(r) {
+  if (!isFinite(r)) return "OL";
+  if (r < 10) return r.toFixed(1) + " Ω";
+  if (r < 1000) return Math.round(r) + " Ω";
+  return (r / 1000).toFixed(2) + " kΩ";
+}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ name: S.name, cls: S.cls, scores: S.scores })); } catch (e) {} }
+function load() { try { var d = JSON.parse(localStorage.getItem(KEY) || "{}"); S.name = d.name || ""; S.cls = d.cls || ""; S.scores = d.scores || {}; } catch (e) {} }
+function award(id, pct) {
+  pct = Math.max(0, Math.min(100, Math.round(pct)));
+  var sc = S.scores[id] || { best: null, last: null, tries: 0 };
+  sc.last = pct; sc.tries = (sc.tries || 0) + 1;
+  if (sc.best == null || pct > sc.best) sc.best = pct;
+  sc.when = new Date().toLocaleString("en-GB");
+  S.scores[id] = sc; persist(); paintNav();
+}
+function addSection(s) { SEC[s.id] = s; ORDER.push(s.id); }
+
+function renderShell() {
+  document.getElementById("app").innerHTML =
+    '<header class="top"><div class="row"><div><p class="kicker" style="color:#e7d7a8">New College Lanarkshire · Modern Apprenticeship · 2nd year</p>' +
+    "<h1>The Intruder Alarm Lab</h1>" +
+    "<p>J6S4 33 Electronic Fire and Security Systems: Intruder and Hold-Up Alarm Systems Installation · SCQF level 6</p></div>" +
+    '<div class="who"><div>Lecturer <strong>Derek McInally</strong></div>' +
+    '<div class="who-fields" style="margin-top:6px"><label>Apprentice <input id="who-name" value="' + esc(S.name) + '" placeholder="Your name"></label> ' +
+    '<label>Class <input id="who-class" value="' + esc(S.cls) + '" placeholder="Class"></label></div></div></div></header>' +
+    '<div class="layout"><nav class="nav" id="nav" aria-label="Lab sections"></nav><main id="main"></main></div>' +
+    '<div id="print-sheet"></div>' +
+    '<footer class="site">Formative practice for the classroom and workshop. It is not the closed-book outcome assessment and it does not replace the assessor checklist. ' +
+    "Kit named in the lab is real workshop and UK equipment (Honeywell Galaxy Flex, Texecom Premier Elite, Orisec CP range, Ajax, CSL DualCom). Drawings are original, not manufacturer artwork. Resistor values are from the panel installation manuals; always follow the manual for the unit in front of you, because terminal layouts and defaults change between models and firmware. " +
+    "Standards: BS EN 50131 series, PD 6662:2017, BS 8243:2021, BS 9263:2016, BS 8473:2018, BS EN 50136-1. Standby times use the PD 6662 UK figures (12/12/24/24 h). " +
+    "NOS: SFS SYS 6, 8, 10 and 11. Your progress is saved on this device only.</footer>";
+  $("#who-name").addEventListener("input", function (e) { S.name = e.target.value; persist(); });
+  $("#who-class").addEventListener("input", function (e) { S.cls = e.target.value; persist(); });
+  buildNav();
+}
+
+var GROUPS = [
+  ["Outcome 1", ["o1grade", "o1std"]],
+  ["Outcome 2", ["o2zone", "o2set"]],
+  ["Outcome 3", ["o3pick", "o3tech", "o3ajax"]],
+  ["Outcome 4", ["o4panel", "o4batt"]],
+  ["Outcome 5", ["o5sig", "o5out"]],
+  ["Put it together", ["fault"]],
+  ["Self-check quizzes", ["quiz1", "quiz2", "quiz3", "quiz4", "quiz5"]]
+];
+function buildNav() {
+  var h = '<button type="button" data-nav="home">Home</button>';
+  GROUPS.forEach(function (g) {
+    h += '<div class="grp">' + g[0] + "</div>";
+    g[1].forEach(function (id) {
+      var s = SEC[id]; if (!s) return;
+      h += '<button type="button" data-nav="' + id + '"><span>' + esc(s.nav) + '</span><span class="pip wait" data-pip="' + id + '"></span></button>';
+    });
+  });
+  h += '<div class="grp">Your record</div><button type="button" data-nav="scores">Scoreboard</button><button type="button" data-nav="help">How to use the lab</button>';
+  var nav = $("#nav"); nav.innerHTML = h;
+  nav.addEventListener("click", function (e) { var b = e.target.closest("[data-nav]"); if (b) go(b.getAttribute("data-nav")); });
+  paintNav();
+}
+function paintNav() {
+  $all("#nav [data-nav]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-nav") === S.view); });
+  $all("#nav [data-pip]").forEach(function (p) {
+    var sc = S.scores[p.getAttribute("data-pip")];
+    if (sc && sc.best != null) { p.textContent = sc.best + "%"; p.classList.remove("wait"); p.style.display = ""; }
+    else { p.textContent = ""; p.style.display = "none"; }
+  });
+}
+function go(id) {
+  if (activeStop) { try { activeStop(); } catch (e) {} activeStop = null; }
+  S.view = id; paintNav();
+  var main = $("#main");
+  if (id === "home") renderHome(main);
+  else if (id === "scores") renderScores(main);
+  else if (id === "help") renderHelp(main);
+  else if (SEC[id]) {
+    var s = SEC[id];
+    main.innerHTML = '<p class="kicker">' + esc(s.kicker) + "</p><h2>" + esc(s.title) + '</h2><div id="sec"></div>';
+    var stop = s.render($("#sec"));
+    if (typeof stop === "function") activeStop = stop;
+  }
+  try { history.replaceState(null, "", "#" + id); } catch (e) {}
+  window.scrollTo(0, 0);
+}
+
+function renderHome(main) {
+  var h = '<div class="hero-in"><svg viewBox="0 0 70 70" aria-hidden="true"><rect x="12" y="8" width="46" height="54" rx="6" fill="#c6a15b"/><rect x="18" y="14" width="34" height="14" rx="3" fill="#c8d6a8"/><circle cx="25" cy="38" r="4" fill="#1c3d34"/><circle cx="35" cy="38" r="4" fill="#1c3d34"/><circle cx="45" cy="38" r="4" fill="#1c3d34"/><circle cx="25" cy="50" r="4" fill="#1c3d34"/><circle cx="35" cy="50" r="4" fill="#1c3d34"/><circle cx="45" cy="50" r="4" fill="#8d1d18"/></svg>' +
+    "<div><strong>Learn it, try it, break it, fix it.</strong><br>Each section is a hands-on tool for one part of the unit. Work through them in order or jump to the one your class is on. Your best score shows in the menu.</div></div>";
+  h += '<div class="grid-missions">';
+  GROUPS.forEach(function (g) {
+    g[1].forEach(function (id) {
+      var s = SEC[id]; if (!s) return;
+      var sc = S.scores[id];
+      h += '<button type="button" class="mission-card" data-go="' + id + '"><span class="out-tag">' + esc(s.kicker) + "</span><strong>" + esc(s.title) + "</strong><span>" + esc(s.blurb) + "</span>" +
+        (sc && sc.best != null ? '<div class="scorebar" style="margin-top:8px"><i style="width:' + sc.best + '%"></i></div>' : "") + "</button>";
+    });
+  });
+  h += "</div>";
+  main.innerHTML = '<p class="kicker">Welcome</p><h2>The Intruder Alarm Lab</h2>' + h;
+  main.addEventListener("click", homeClick);
+}
+function homeClick(e) { var b = e.target.closest("[data-go]"); if (b && S.view === "home") { $("#main").removeEventListener("click", homeClick); go(b.getAttribute("data-go")); } }
+
+function renderScores(main) {
+  var rows = "", total = 0, n = 0;
+  GROUPS.forEach(function (g) {
+    g[1].forEach(function (id) {
+      var s = SEC[id]; if (!s || !s.scored) return;
+      var sc = S.scores[id] || {};
+      n++; total += sc.best || 0;
+      rows += "<tr><td>" + esc(s.kicker) + "</td><td>" + esc(s.title) + "</td><td>" + (sc.best != null ? sc.best + "%" : "–") + "</td><td>" + (sc.tries || 0) + "</td><td>" + esc(sc.when || "") + "</td></tr>";
+    });
+  });
+  main.innerHTML = '<p class="kicker">Your record</p><h2>Scoreboard</h2><div class="card stack">' +
+    '<p>Apprentice: <strong>' + esc(S.name || "(add your name at the top)") + "</strong> · Class: <strong>" + esc(S.cls || "–") + "</strong> · Average of best scores: <strong>" + (n ? Math.round(total / n) : 0) + "%</strong></p>" +
+    '<div class="table-wrap"><table><thead><tr><th>Part</th><th>Activity</th><th>Best</th><th>Tries</th><th>Last attempt</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+    '<div class="opt-row no-print"><button class="btn primary" id="print-rec">Print or save my record (PDF)</button><button class="btn bad" id="wipe">Clear my scores on this device</button></div>' +
+    '<p class="muted">Scores are kept in this browser only. Print or save to PDF if your lecturer asks for evidence of practice.</p></div>';
+  $("#print-rec").onclick = function () {
+    $("#print-sheet").innerHTML = "<h1>The Intruder Alarm Lab · formative record</h1><p>J6S4 33 Intruder and Hold-Up Alarm Systems Installation · New College Lanarkshire · Lecturer: Derek McInally</p><p>Apprentice: " + esc(S.name) + " · Class: " + esc(S.cls) + " · Printed " + new Date().toLocaleString("en-GB") + "</p><table border='1' cellpadding='4'><tr><th>Part</th><th>Activity</th><th>Best</th><th>Tries</th></tr>" +
+      ORDER.filter(function (id) { return SEC[id].scored; }).map(function (id) { var sc = S.scores[id] || {}; return "<tr><td>" + esc(SEC[id].kicker) + "</td><td>" + esc(SEC[id].title) + "</td><td>" + (sc.best != null ? sc.best + "%" : "–") + "</td><td>" + (sc.tries || 0) + "</td></tr>"; }).join("") +
+      "</table><p>Formative practice only. Not the closed-book outcome assessment.</p>";
+    window.print();
+  };
+  $("#wipe").onclick = function () { if (confirm("Clear all your scores on this device?")) { S.scores = {}; persist(); paintNav(); go("scores"); } };
+}
+function renderHelp(main) {
+  main.innerHTML = '<p class="kicker">Help</p><h2>How to use the lab</h2><div class="card prose">' +
+    "<p><strong>Put your name and class at the top.</strong> They are saved on this phone or computer, with your scores.</p>" +
+    "<ul><li>Use the menu to pick a section. On a phone the menu is the strip of buttons under the title: swipe it sideways.</li>" +
+    "<li>Every section has a short brief, a hands-on tool and a check. Your best score shows next to the section name.</li>" +
+    "<li>The simulators follow the way real panels behave, but every make is a bit different. On the rig, the panel manual always wins.</li>" +
+    "<li>Calculators are allowed for the battery and voltage drop work, just like in class.</li>" +
+    "<li>The Scoreboard lets you print or save a record as a PDF.</li></ul>" +
+    "<p><strong>Kit in the lab:</strong> Honeywell Galaxy Flex, Texecom Premier / Premier Elite and Orisec CP panels (the workshop rigs), Ajax wireless, and CSL DualCom signalling.</p>" +
+    '<p class="note">This lab is for practice. It is not the closed-book outcome assessment, and it does not replace the assessor checklist.</p></div>';
+}
+
+/* ---------- reusable: matching (select) check ---------- */
+function matchActivity(el, id, items, options, intro) {
+  // items: [{q, a, why}] ; options: list of strings
+  var order = shuffle(items);
+  var h = (intro ? '<p>' + intro + "</p>" : "");
+  order.forEach(function (it, i) {
+    h += '<div class="sel-row" data-i="' + i + '"><div class="lbl">' + it.q + '</div><select aria-label="Answer"><option value="">Choose…</option>' +
+      options.map(function (o) { return '<option>' + esc(o) + "</option>"; }).join("") + '</select><div class="why muted" style="flex-basis:100%;display:none"></div></div>';
+  });
+  h += '<div class="opt-row"><button class="btn primary" data-act="check">Check my answers</button><button class="btn" data-act="reset">Start again</button></div><div class="res"></div>';
+  el.innerHTML = h;
+  el.querySelector('[data-act="check"]').onclick = function () {
+    var right = 0;
+    $all(".sel-row", el).forEach(function (row) {
+      var it = order[+row.getAttribute("data-i")], v = row.querySelector("select").value;
+      var ok = v === it.a; if (ok) right++;
+      row.classList.toggle("right", ok); row.classList.toggle("wrong", !ok);
+      var w = row.querySelector(".why"); w.style.display = "block";
+      w.innerHTML = (ok ? "✓ " : "✗ Answer: <strong>" + esc(it.a) + "</strong>. ") + (it.why || "");
+    });
+    var pct = right / order.length * 100;
+    el.querySelector(".res").innerHTML = '<div class="msg ' + (pct >= 80 ? "ok" : pct >= 50 ? "warn" : "bad") + '">You got <strong>' + right + " out of " + order.length + "</strong> (" + Math.round(pct) + "%)." + (pct < 100 ? " Read the feedback, then try again." : " Spot on.") + "</div>";
+    award(id, pct);
+  };
+  el.querySelector('[data-act="reset"]').onclick = function () { matchActivity(el, id, items, options, intro); };
+}
+
+/* ---------- reusable: one-at-a-time MCQ set ---------- */
+function mcqActivity(el, id, qs, opts) {
+  opts = opts || {};
+  var list = opts.noShuffle ? qs.slice() : shuffle(qs);
+  var answered = 0, right = 0;
+  var h = opts.intro ? '<p>' + opts.intro + "</p>" : "";
+  h += '<div class="msg" data-score>Answer each question. You get instant feedback.</div>';
+  list.forEach(function (q, i) {
+    var ch = q.noShuffle ? q.c.map(function (c, k) { return k; }) : shuffle(q.c.map(function (c, k) { return k; }));
+    h += '<div class="qcard" data-q="' + i + '"><div class="qn">' + (i + 1) + ". " + q.q + '</div><div class="choices">' +
+      ch.map(function (k) { return '<button type="button" data-k="' + k + '">' + q.c[k] + "</button>"; }).join("") + '</div><div class="why" hidden></div></div>';
+  });
+  h += '<div class="opt-row"><button class="btn" data-act="again">New attempt (reshuffle)</button></div>';
+  el.innerHTML = h;
+  el.addEventListener("click", function (e) {
+    var b = e.target.closest(".choices button");
+    if (b) {
+      var card = b.closest(".qcard"); if (card.getAttribute("data-done")) return;
+      var q = list[+card.getAttribute("data-q")], k = +b.getAttribute("data-k");
+      card.setAttribute("data-done", "1"); answered++;
+      var ok = k === q.a; if (ok) right++;
+      card.classList.add(ok ? "right" : "wrong");
+      b.classList.add(ok ? "pick-right" : "pick-wrong");
+      if (!ok) card.querySelector('[data-k="' + q.a + '"]').classList.add("pick-right");
+      var w = card.querySelector(".why"); w.hidden = false; w.innerHTML = (ok ? "<strong>Correct.</strong> " : "<strong>Not quite.</strong> ") + (q.w || "");
+      var sc = el.querySelector("[data-score]");
+      sc.innerHTML = "Score so far: <strong>" + right + " / " + answered + "</strong>" + (answered === list.length ? " · Finished: " + Math.round(right / list.length * 100) + "%" : " · " + (list.length - answered) + " to go");
+      sc.className = "msg " + (answered === list.length ? (right / list.length >= .8 ? "ok" : right / list.length >= .5 ? "warn" : "bad") : "");
+      if (answered === list.length) award(id, right / list.length * 100);
+      return;
+    }
+    if (e.target.closest('[data-act="again"]')) { var n = el.cloneNode(false); el.parentNode.replaceChild(n, el); mcqActivity(n, id, qs, opts); }
+  });
+}
+
+function tabs(el, names, renderers) {
+  var h = '<div class="tabs" role="tablist">' + names.map(function (n, i) { return '<button type="button" data-tab="' + i + '"' + (i === 0 ? ' class="on"' : "") + ">" + esc(n) + "</button>"; }).join("") + '</div><div class="card tabbody"></div>';
+  el.innerHTML = h;
+  var body = el.querySelector(".tabbody"), stopper = null;
+  function show(i) {
+    if (stopper) { try { stopper(); } catch (e) {} stopper = null; }
+    $all("[data-tab]", el).forEach(function (b) { b.classList.toggle("on", +b.getAttribute("data-tab") === i); });
+    var nb = body.cloneNode(false); body.parentNode.replaceChild(nb, body); body = nb;
+    var r = renderers[i](body); if (typeof r === "function") stopper = r;
+  }
+  el.querySelector(".tabs").addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) show(+b.getAttribute("data-tab")); });
+  show(0);
+  return function () { if (stopper) stopper(); };
+}
+
+/* ================= OUTCOME 1 ================= */
+addSection({
+  id: "o1grade", out: 1, kicker: "Outcome 1", nav: "Grade and environment", scored: true,
+  title: "Grade and environmental class selector",
+  blurb: "Run a mini risk assessment, grade real sites, pick environmental classes and see why the lowest-grade part sets the system grade.",
+  render: function (el) {
+    return tabs(el, ["1 Risk assessment", "2 Grade the site", "3 Environmental class", "4 Mixing grades"], [
+      function (b) {
+        b.innerHTML = '<p class="lead">Grading happens at the start of the job: survey, risk assessment, then agree the grade with the client and their insurer.</p>' +
+          '<div class="row2"><div class="stack" id="ra"></div><div><div class="result-box" id="ra-out"></div><p class="note">This tool is a teaching aid. A real grade comes from the full survey and risk assessment (see the NSI risk assessment form in your folder) and must be agreed with the insurer and written in the system design proposal.</p></div></div>';
+        var Q = [
+          ["What is attractive to steal, and its value?", ["Little of value (garden shed)", "Normal household contents", "High-value stock: alcohol, tobacco, phones, tools", "Cash, bullion, jewellery, high-value art"]],
+          ["Crime in the area", ["Low", "Average", "High"]],
+          ["Previous break-ins or attempts?", ["None", "Yes, one or more"]],
+          ["Who is the likely intruder?", ["Opportunist with simple tools", "Some alarm knowledge, general tools", "Knows alarms well, full tool kit and electronic gear", "Planned attack, skilled and well equipped"]],
+          ["Insurer minimum grade", ["No requirement", "Grade 2", "Grade 3", "Grade 4"]]
+        ];
+        var sel = [1, 1, 0, 0, 0];
+        function draw() {
+          $("#ra", b).innerHTML = Q.map(function (q, i) {
+            return '<div><strong>' + q[0] + '</strong><div class="opt-row">' + q[1].map(function (o, k) { return '<button class="btn' + (sel[i] === k ? " on" : "") + '" data-q="' + i + '" data-k="' + k + '">' + o + "</button>"; }).join("") + "</div></div>";
+          }).join("");
+          var g = 1 + Math.max(sel[0], sel[3]);
+          if (sel[1] === 2 && g < 4) g = Math.max(g, 2);
+          if (sel[2] === 1 && g < 3 && sel[0] >= 2) g = 3;
+          if (sel[2] === 1 && g < 2) g = 2;
+          g = Math.min(4, g);
+          var ins = sel[4] ? sel[4] + 1 : 0, why = [];
+          why.push("Value and intruder skill suggest <strong>Grade " + g + "</strong>.");
+          if (ins && ins > g) { why.push("The insurer asks for Grade " + ins + ", so the insurer wins: <strong>Grade " + ins + "</strong>."); g = ins; }
+          var desc = { 1: "Low risk. Intruder has little knowledge of alarms. Rarely used professionally.", 2: "Low to medium risk. Most homes and small low-risk shops and offices.", 3: "Medium to high risk. Most commercial premises, high-value homes, shops selling cigarettes or alcohol.", 4: "High risk. Bullion stores, cash centres, high-risk jewellers." }[g];
+          $("#ra-out", b).innerHTML = '<span class="step">Suggested system grade</span><strong>Grade ' + g + "</strong><span class=\"step\">" + desc + "</span><span class=\"step\" style=\"margin-top:6px\">" + why.join(" ") + "</span><span class=\"step\" style=\"margin-top:6px\">PD 6662 standby battery time for this grade: <strong>" + (g <= 2 ? 12 : 24) + " hours</strong>. Every component must be Grade " + g + " or better.</span>";
+        }
+        b.addEventListener("click", function (e) { var t = e.target.closest("[data-q]"); if (!t) return; sel[+t.dataset.q] = +t.dataset.k; draw(); });
+        draw();
+      },
+      function (b) {
+        matchActivity(b, "o1grade", [
+          { q: "A semi-detached house. Normal contents. Average crime area. No insurer requirement.", a: "Grade 2", why: "Most homes are Grade 2." },
+          { q: "A town-centre newsagent selling cigarettes and alcohol. Insurer asks for police response.", a: "Grade 3", why: "Shops selling cigarettes or alcohol are typical Grade 3 sites." },
+          { q: "A cash centre handling large amounts of money for banks.", a: "Grade 4", why: "Cash centres and bullion stores are Grade 4: a planned, well-equipped attack is expected." },
+          { q: "A small dentist's surgery with no drugs or cash kept on site.", a: "Grade 2", why: "Low to medium risk, small office: Grade 2." },
+          { q: "A warehouse holding mobile phones and laptops, with a break-in last year.", a: "Grade 3", why: "High-value, easily sold stock and a previous break-in point to Grade 3." },
+          { q: "A high-street jeweller holding high-value stock in a safe overnight. Insurer wants the top grade.", a: "Grade 4", why: "High-risk jewellers are Grade 4, and the insurer sets the minimum." },
+          { q: "A large detached house with valuable art. Insurer asks for Grade 3.", a: "Grade 3", why: "High-value homes are often Grade 3, and the insurer has asked for it." }
+        ], ["Grade 1", "Grade 2", "Grade 3", "Grade 4"], "Choose the security grade you would propose for each site. Remember: the insurer's minimum always counts.");
+      },
+      function (b) {
+        matchActivity(b, "o1grade", [
+          { q: "PIR in a heated office kept at a steady temperature", a: "Class I", why: "Class I: indoors, heated, +5 to +40 °C." },
+          { q: "Door contact in an unheated garage", a: "Class II", why: "Class II: indoors in general, −10 to +40 °C. Most indoor kit is Class II." },
+          { q: "Keypad in a hallway", a: "Class II", why: "General indoor location: Class II." },
+          { q: "Detector under a covered loading-bay canopy", a: "Class III", why: "Class III: outdoors but sheltered, −25 to +50 °C." },
+          { q: "External sounder (bell box) on a gable wall", a: "Class IV", why: "Class IV: outdoors and exposed, −25 to +60 °C." },
+          { q: "Beam detector on an open fence line", a: "Class IV", why: "Fully exposed outdoors: Class IV." }
+        ], ["Class I", "Class II", "Class III", "Class IV"], "Every component is marked with a grade <em>and</em> an environmental class (BS EN 50131-1). Pick the class needed for each location.");
+      },
+      function (b) {
+        var parts = [["Control panel (CIE)", 3], ["Power supply (PS)", 3], ["Keypad (ACE)", 3], ["Hall dual-tech detector", 3], ["Office PIR", 2], ["External sounder (WD)", 3], ["Communicator (ATS)", 3]];
+        function draw() {
+          var min = Math.min.apply(null, parts.map(function (p) { return p[1]; }));
+          b.innerHTML = '<p class="lead">The system grade is set by its <strong>lowest-graded</strong> component. Change the grades and watch.</p>' +
+            parts.map(function (p, i) { return '<div class="sel-row' + (p[1] === min && min < 3 ? " wrong" : "") + '"><div class="lbl">' + p[0] + '</div><select data-i="' + i + '">' + [1, 2, 3, 4].map(function (g) { return "<option" + (g === p[1] ? " selected" : "") + ">" + g + "</option>"; }).join("") + "</select></div>"; }).join("") +
+            '<div class="result-box" style="margin-top:8px">System grade: <strong>Grade ' + min + "</strong><span class=\"step\">" + (min < 3 ? "One Grade " + min + " part pulls the whole system down to Grade " + min + ". Swap it for a Grade 3 part to get a Grade 3 system." : "Every part is Grade 3 or better, so the system can be Grade " + min + ". Fitting a Grade 4 part does not raise the system grade.") + "</span></div>" +
+            '<p class="note">A defined part of a system can be a higher grade (for example a Grade 3 hold-up part in a Grade 2 intruder system), but only if everything it depends on (power, signalling, warning devices) is also at that higher grade.</p>';
+        }
+        b.addEventListener("change", function (e) { var s = e.target.closest("select[data-i]"); if (s) { parts[+s.dataset.i][1] = +s.value; draw(); } });
+        draw();
+      }
+    ]);
+  }
+});
+
+addSection({
+  id: "o1std", out: 1, kicker: "Outcome 1", nav: "Standards and codes", scored: true,
+  title: "Standards and codes of practice",
+  blurb: "Match each document to what it covers: BS EN 50131, PD 6662, BS 8243, BS 9263, BS 8473 and more.",
+  render: function (el) {
+    return tabs(el, ["Quick guide", "Match the document"], [
+      function (b) {
+        b.innerHTML = '<div class="prose"><p class="lead"><strong>BS EN 50131</strong> says what the equipment must do. <strong>PD 6662</strong> applies it in the UK. The <strong>codes of practice</strong> say how to design, maintain and manage it.</p>' +
+          '<div class="table-wrap"><table><thead><tr><th>Document</th><th>What it covers</th><th>Edition (checked Nov 2026)</th></tr></thead><tbody>' +
+          [["BS EN 50131-1", "System requirements: grades, environmental classes, tamper, setting/unsetting, notification, power", "2006+A3:2020"],
+           ["BS EN 50131-2-x", "Detectors: 2-2 PIR, 2-3 microwave, 2-4 PIR + microwave, 2-6 opening contacts, 2-7 glass break, 2-8 shock", "various"],
+           ["BS EN 50131-3", "Control and indicating equipment (the panel)", "2026 (replaces 2009)"],
+           ["BS EN 50131-4", "Warning devices (sounders)", "2019"],
+           ["BS EN 50131-5-3", "Wire-free (radio) interconnections", "2017"],
+           ["BS EN 50131-6", "Power supplies", "2017+A1:2021"],
+           ["DD CLC/TS 50131-7", "Application guidelines: design, planning, installation, maintenance", "2010"],
+           ["BS EN 50131-8", "Security fog devices", "2019"],
+           ["PD 6662", "UK scheme for applying BS EN 50131; calls up the UK codes of practice", "2017 (2010 withdrawn 31 May 2019)"],
+           ["BS 8243", "Systems designed to give confirmed alarms; setting and unsetting methods. Replaced DD 243", "2021"],
+           ["BS 9263", "Commissioning, maintenance and remote support. Replaced DD 263", "2016"],
+           ["BS 8473", "Management of false alarms", "2018"],
+           ["BS EN 50136-1", "Alarm transmission systems: SP and DP categories", "2012+A1:2018"]].map(function (r) { return "<tr><td><strong>" + r[0] + "</strong></td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>"; }).join("") +
+          "</tbody></table></div>" +
+          '<p class="note"><strong>DD</strong> means Draft for Development. DD 243 became BS 8243 (2010, amended 2014, now 2021). DD 263 became BS 9263:2016. Old paperwork on site may still quote the DD numbers or PD 6662:2010, so always check the edition.</p></div>';
+      },
+      function (b) {
+        matchActivity(b, "o1std", [
+          { q: "The UK scheme that explains how the BS EN 50131 series is applied here", a: "PD 6662", why: "PD = Published Document. The current edition is PD 6662:2017." },
+          { q: "Code of practice for systems designed to give confirmed alarms (replaced DD 243)", a: "BS 8243", why: "BS 8243:2021 covers confirmation and the approved setting and unsetting methods." },
+          { q: "Commissioning, maintenance and remote support (replaced DD 263)", a: "BS 9263", why: "BS 9263:2016. Annex A is the commissioning checklist." },
+          { q: "Code of practice for the management of false alarms", a: "BS 8473", why: "BS 8473:2018. Learn it alongside BS 8243." },
+          { q: "System requirements: grades, environmental classes, tamper, notification", a: "BS EN 50131-1", why: "Part 1 is the system requirements." },
+          { q: "Control and indicating equipment (the panel)", a: "BS EN 50131-3", why: "Part 3; the 2026 edition replaced 2009." },
+          { q: "Warning devices such as external sounders", a: "BS EN 50131-4", why: "Part 4: warning devices." },
+          { q: "Power supplies", a: "BS EN 50131-6", why: "Part 6: power supplies." },
+          { q: "Alarm transmission systems: single path (SP) and dual path (DP) categories", a: "BS EN 50136-1", why: "SP and DP categories come from BS EN 50136-1." },
+          { q: "Application guidelines for design, planning and installation", a: "DD CLC/TS 50131-7", why: "Part 7 is published as a Technical Specification." }
+        ], ["PD 6662", "BS 8243", "BS 9263", "BS 8473", "BS EN 50131-1", "BS EN 50131-3", "BS EN 50131-4", "BS EN 50131-6", "BS EN 50136-1", "DD CLC/TS 50131-7"], "Match each description to the right document.");
+      }
+    ]);
+  }
+});
+
+/* ================= OUTCOME 2: zone wiring bench ================= */
+var ZCFG = {
+  galaxy: { name: "Honeywell Galaxy Flex", wiring: "1k double balanced (default)", ra: 1000, rm: 0, eol: 1000, series: false, mask: false,
+    terms: ["Zone", "Zone"], manual: "Galaxy Flex Installer Manual 800-08752-01",
+    info: "1 kΩ across the alarm contact and 1 kΩ end of line. The manual gives normal as 900–1200 Ω and open (alarm) as 1300–12000 Ω. The default preset also uses a 3 kΩ resistor for fault monitoring; check the manual before you use it.",
+    classify: function (r) { if (r < 800) return ["Tamper: short circuit", "bad"]; if (r <= 1200 && r >= 900) return ["Normal (healthy)", "ok"]; if (r >= 1300 && r <= 12000) return ["Zone open: ALARM if set", "warn"]; if (!isFinite(r) || r > 12000) return ["Tamper: open circuit", "bad"]; return ["Fault: reading out of band", "bad"]; } },
+  texDEOL: { name: "Texecom Premier Elite", wiring: "Double Pole/EOL (4K7 / 2K2)", ra: 4700, rm: 0, eol: 2200, series: false, mask: false,
+    terms: ["Z1", "COM"], manual: "Premier Elite Series Installation Manual INS176",
+    info: "4K7 across the alarm contact and 2K2 end of line. Healthy reads about 2K2; alarm adds the 4K7 to give about 6K9.",
+    classify: function (r) { return band(r, [[2200, "Normal (healthy)", "ok"], [6900, "ALARM (contact open)", "warn"]]); } },
+  texTEOL: { name: "Texecom Premier Elite", wiring: "TEOL with anti-mask (4K7 / 2K2 / 2K2)", ra: 4700, rm: 2200, eol: 2200, series: false, mask: true,
+    terms: ["Z1", "COM"], manual: "Premier Elite Series Installation Manual INS176",
+    info: "Triple end of line: 4K7 across the alarm contact, 2K2 across the fault (anti-mask) contact and 2K2 end of line. A third value lets the panel see masking on just two cores.",
+    classify: function (r) { return band(r, [[2200, "Normal (healthy)", "ok"], [4400, "MASKED / fault: detector can't see", "bad"], [6900, "ALARM (contact open)", "warn"], [9100, "ALARM and MASKED", "bad"]]); } },
+  orisec: { name: "Orisec CP range", wiring: "Single EOL (2K2)", ra: 0, rm: 0, eol: 2200, series: true, mask: false,
+    terms: ["Zone", "Zone"], manual: "Orisec CP-30/50/100/200 Installation Manual INS008",
+    info: "Single end of line 2K2: the contacts are in series with the resistor. Healthy reads about 2K2. Alarm and a cut cable both read open circuit, so the panel can't tell them apart. Orisec Double EOL (2K2 and 4K7) is also available: check the manual for which resistor goes where.",
+    classify: function (r) { if (r < 300) return ["Tamper: short circuit", "bad"]; if (!isFinite(r)) return ["Open: ALARM or TAMPER (can't tell which)", "warn"]; return band(r, [[2200, "Normal (healthy)", "ok"]]); } },
+  dp: { name: "Texecom Premier Elite", wiring: "Double pole: Normally Closed, no resistors", ra: 0, rm: 0, eol: 0, series: true, mask: false, dp: true,
+    terms: ["Z1", "COM"], manual: "Premier Elite Series Installation Manual INS176",
+    info: "Old-style double pole: one pair for the alarm contact and a separate pair for the 24 hour tamper loop. No resistors. Try shorting the alarm pair, then open the door.",
+    classify: function (r) { if (!isFinite(r)) return ["ALARM (loop open)", "warn"]; return ["Closed: looks healthy", "ok"]; } }
+};
+function band(r, list) {
+  if (r < 300) return ["Tamper: short circuit", "bad"];
+  if (!isFinite(r) || r > 20000) return ["Tamper: open circuit", "bad"];
+  for (var i = 0; i < list.length; i++) if (Math.abs(r - list[i][0]) <= list[i][0] * 0.15) return [list[i][1], list[i][2]];
+  return ["Fault: reading out of band", "bad"];
+}
+var CABLE_R = 2 * 30 * 0.08; // 30 m of 7/0.2, out and back
+function zoneReading(cfg, st) {
+  if (st.short) return { r: 0.4, t: st.tamper ? Infinity : 0.4 };
+  var tamperPair = (st.cut || st.tamper) ? Infinity : CABLE_R;
+  if (cfg.dp) {
+    var alarm = (st.cut || st.door) ? Infinity : CABLE_R;
+    return { r: alarm, t: tamperPair };
+  }
+  if (st.cut || st.tamper) return { r: Infinity };
+  if (cfg.series && st.door) return { r: Infinity };
+  var r = cfg.eol + CABLE_R + (st.door ? cfg.ra : 0) + (st.mask && cfg.mask ? cfg.rm : 0);
+  return { r: r };
+}
+function zoneSVG(cfg, st) {
+  var W = 660, H = 260, y1 = 105, y2 = 215;
+  function sw(x, open, lab) {
+    return '<circle cx="' + x + '" cy="' + y1 + '" r="4" fill="#1c1915"/><circle cx="' + (x + 44) + '" cy="' + y1 + '" r="4" fill="#1c1915"/>' +
+      (open ? '<line x1="' + x + '" y1="' + y1 + '" x2="' + (x + 38) + '" y2="' + (y1 - 20) + '" stroke="#8d1d18" stroke-width="4" stroke-linecap="round"/>' : '<line x1="' + x + '" y1="' + y1 + '" x2="' + (x + 44) + '" y2="' + y1 + '" stroke="#1e6b3a" stroke-width="4"/>') +
+      '<text x="' + (x + 22) + '" y="' + (y1 + 24) + '" text-anchor="middle" font-size="12">' + lab + "</text>";
+  }
+  function res(x, y, val, vertical) {
+    if (vertical) return '<rect x="' + (x - 9) + '" y="' + (y - 22) + '" width="18" height="44" rx="3" fill="#f3e2bc" stroke="#1c1915" stroke-width="2"/><text x="' + (x + 16) + '" y="' + (y + 4) + '" font-size="13" font-weight="700">' + val + "</text>";
+    return '<rect x="' + (x - 24) + '" y="' + (y - 9) + '" width="48" height="18" rx="3" fill="#f3e2bc" stroke="#1c1915" stroke-width="2"/><text x="' + x + '" y="' + (y - 14) + '" text-anchor="middle" font-size="13" font-weight="700">' + val + "</text>";
+  }
+  function k(v) { return v >= 1000 ? (v % 1000 ? (v / 1000).toFixed(1).replace(".", "K") : v / 1000 + "K") : v; }
+  var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Zone circuit diagram">';
+  s += '<rect x="8" y="22" width="104" height="216" rx="8" fill="#2a2a28"/><text x="60" y="52" fill="#f4efe4" text-anchor="middle" font-size="13" font-weight="700">PANEL</text>';
+  s += '<text x="60" y="68" fill="#c9bfae" text-anchor="middle" font-size="11">' + esc(cfg.name.split(" ").slice(-2).join(" ")) + "</text>";
+  s += '<rect x="96" y="' + (y1 - 9) + '" width="22" height="18" rx="3" fill="#c6a15b"/><text x="90" y="' + (y1 + 4) + '" fill="#fff" text-anchor="end" font-size="12">' + cfg.terms[0] + "</text>";
+  s += '<rect x="96" y="' + (y2 - 9) + '" width="22" height="18" rx="3" fill="#c6a15b"/><text x="90" y="' + (y2 + 4) + '" fill="#fff" text-anchor="end" font-size="12">' + cfg.terms[1] + "</text>";
+  // cable
+  var cutX = 175;
+  s += '<line x1="118" y1="' + y1 + '" x2="' + (st.cut ? cutX - 8 : 236) + '" y2="' + y1 + '" stroke="#c62828" stroke-width="4"/>';
+  if (st.cut) s += '<line x1="' + (cutX + 8) + '" y1="' + y1 + '" x2="236" y2="' + y1 + '" stroke="#c62828" stroke-width="4"/><text x="' + cutX + '" y="' + (y1 - 12) + '" text-anchor="middle" font-size="20" fill="#8d1d18" font-weight="700">✂</text>';
+  s += '<line x1="118" y1="' + y2 + '" x2="236" y2="' + y2 + '" stroke="#1c1915" stroke-width="4"/>';
+  if (st.short) s += '<line x1="150" y1="' + y1 + '" x2="150" y2="' + y2 + '" stroke="#8d1d18" stroke-width="5" stroke-dasharray="6 4"/><text x="156" y="' + ((y1 + y2) / 2) + '" font-size="12" fill="#8d1d18" font-weight="700">short</text>';
+  s += '<text x="177" y="' + (y2 + 20) + '" text-anchor="middle" font-size="11" fill="#5c564c">30 m of 7/0.2 cable</text>';
+  // detector box
+  s += '<rect x="236" y="14" width="416" height="226" rx="10" fill="#f7f3ea" stroke="#6d6458" stroke-width="2"/><text x="444" y="34" text-anchor="middle" font-size="13" font-weight="700">DETECTOR (door contact or PIR)</text>';
+  var x = 250;
+  s += '<line x1="236" y1="' + y1 + '" x2="' + x + '" y2="' + y1 + '" stroke="#1c1915" stroke-width="3"/>';
+  if (!cfg.dp) { s += sw(x, st.tamper, "tamper"); x += 44; s += '<line x1="' + x + '" y1="' + y1 + '" x2="' + (x + 26) + '" y2="' + y1 + '" stroke="#1c1915" stroke-width="3"/>'; x += 26; }
+  // alarm contact
+  s += sw(x, st.door, "alarm contact");
+  if (cfg.ra) s += '<path d="M' + (x - 6) + " " + y1 + " V" + (y1 - 38) + " H" + (x + 50) + " V" + y1 + '" fill="none" stroke="#1c1915" stroke-width="2"/>' + res(x + 22, y1 - 38, k(cfg.ra));
+  x += 44; s += '<line x1="' + x + '" y1="' + y1 + '" x2="' + (x + 26) + '" y2="' + y1 + '" stroke="#1c1915" stroke-width="3"/>'; x += 26;
+  if (cfg.mask) {
+    s += sw(x, st.mask, "fault / mask");
+    s += '<path d="M' + (x - 6) + " " + y1 + " V" + (y1 - 38) + " H" + (x + 50) + " V" + y1 + '" fill="none" stroke="#1c1915" stroke-width="2"/>' + res(x + 22, y1 - 38, k(cfg.rm));
+    x += 44; s += '<line x1="' + x + '" y1="' + y1 + '" x2="' + (x + 26) + '" y2="' + y1 + '" stroke="#1c1915" stroke-width="3"/>'; x += 26;
+  }
+  var ex = 600;
+  s += '<line x1="' + x + '" y1="' + y1 + '" x2="' + ex + '" y2="' + y1 + '" stroke="#1c1915" stroke-width="3"/>';
+  if (cfg.eol) { s += '<line x1="' + ex + '" y1="' + y1 + '" x2="' + ex + '" y2="' + (y1 + 33) + '" stroke="#1c1915" stroke-width="3"/>' + res(ex, (y1 + y2) / 2, k(cfg.eol) + " EOL", true) + '<line x1="' + ex + '" y1="' + (y2 - 33) + '" x2="' + ex + '" y2="' + y2 + '" stroke="#1c1915" stroke-width="3"/>'; }
+  else s += '<line x1="' + ex + '" y1="' + y1 + '" x2="' + ex + '" y2="' + y2 + '" stroke="#1c1915" stroke-width="3"/>';
+  s += '<line x1="236" y1="' + y2 + '" x2="' + ex + '" y2="' + y2 + '" stroke="#1c1915" stroke-width="3"/>';
+  if (cfg.dp) s += '<text x="420" y="' + (y2 - 14) + '" text-anchor="middle" font-size="12">Tamper is a separate pair: ' + (st.tamper || st.cut ? "OPEN" : "closed") + "</text>";
+  s += "</svg>";
+  return s;
+}
+addSection({
+  id: "o2zone", out: 2, kicker: "Outcome 2", nav: "Zone wiring bench", scored: true,
+  title: "Zone wiring bench: EOL, DEOL and fault simulation",
+  blurb: "Pick a Galaxy, Texecom or Orisec zone, then open the door, lift the lid, cut or short the cable and mask the detector. Read the meter like the panel does.",
+  render: function (el) {
+    var st = { cfg: "texDEOL", door: false, tamper: false, cut: false, short: false, mask: false };
+    var chal = null;
+    el.innerHTML = '<div class="work tasks-first"><div class="stack"><div class="card"><strong>1. Choose the panel and zone wiring type</strong><div class="opt-row" id="zc"></div><p class="muted" id="zinfo"></p></div>' +
+      '<div class="svgwrap" id="zsvg"></div>' +
+      '<div class="card"><strong>2. Do something to the circuit</strong><div class="opt-row" id="zact"></div></div></div>' +
+      '<aside class="aside stack"><div class="meter"><small>Multimeter on Ω, across the zone terminals (detector end connected)</small><div class="big" id="zm">–</div><small id="zm2"></small></div>' +
+      '<div class="card"><strong>Panel says</strong><div id="zp" class="status-big"></div><p class="muted" id="zman"></p></div>' +
+      '<div class="card"><strong>Challenge: be the panel</strong><p class="muted">The lab sets up a hidden fault on a random zone type. Read the meter and say what the panel would report. 8 rounds.</p><div id="zch"><button class="btn primary" id="zgo">Start the challenge</button></div></div></aside></div>' +
+      '<p class="note">Never measure resistance on a live circuit. On the rig, isolate the zone at the panel (or disconnect it) before you put the meter on Ω. Fit the values in the manual for the panel you are working on, and set the zone wiring type to match: old notes that list "1k, 2k2, 4k7" are examples, not one fixed rule.</p>';
+    function draw() {
+      var cfg = ZCFG[st.cfg];
+      $("#zc", el).innerHTML = Object.keys(ZCFG).map(function (k) { return '<button class="btn' + (st.cfg === k ? " on" : "") + '" data-cfg="' + k + '"><strong>' + ZCFG[k].name + "</strong><br><small>" + ZCFG[k].wiring + "</small></button>"; }).join("");
+      $("#zinfo", el).textContent = cfg.info;
+      var acts = [["door", st.door ? "Close the door (contact closes)" : "Open the door / walk past (contact opens)"], ["tamper", st.tamper ? "Refit the lid" : "Take the lid off (tamper opens)"], ["cut", st.cut ? "Repair the cable" : "Cut the cable"], ["short", st.short ? "Remove the short" : "Short the cable (staple through it)"], ["mask", st.mask ? "Clean the lens (unmask)" : "Spray / cover the lens (mask)"]];
+      $("#zact", el).innerHTML = acts.map(function (a) { var dis = a[0] === "mask" && !cfg.mask; return '<button class="btn' + (st[a[0]] ? " bad" : "") + '" data-a="' + a[0] + '"' + (dis ? " disabled title=\"This wiring can't report masking\"" : "") + ">" + a[1] + "</button>"; }).join("") +
+        '<button class="btn gold" data-a="reset">Put everything back to normal</button>' + (!cfg.mask ? '<p class="muted" style="flex-basis:100%">Masking needs an anti-mask detector and a wiring type that can report it, such as Texecom TEOL. Choose that to try masking.</p>' : "");
+      $("#zsvg", el).innerHTML = zoneSVG(cfg, st);
+      var rd = zoneReading(cfg, st), c = cfg.classify(rd.r);
+      if (cfg.dp) {
+        $("#zm", el).textContent = "Alarm pair: " + fmtOhm(rd.r);
+        $("#zm2", el).textContent = "Tamper pair: " + fmtOhm(rd.t);
+        if (!isFinite(rd.t)) c = ["TAMPER (24 hour loop open)", "bad"];
+        if (st.short && st.door) c = ["Closed: looks healthy, but the door is OPEN! The short hides the alarm.", "bad"];
+      } else {
+        $("#zm", el).textContent = fmtOhm(rd.r);
+        $("#zm2", el).textContent = st.mask && !cfg.mask ? "Detector is masked but this wiring can't tell the panel." : "Includes about " + CABLE_R.toFixed(1) + " Ω of cable.";
+      }
+      var zp = $("#zp", el); zp.textContent = c[0]; zp.className = "status-big " + (c[1] === "ok" ? "st-unset" : c[1] === "warn" ? "st-exit" : "st-alarm");
+      zp.style.animation = "none";
+      $("#zman", el).textContent = "Values from: " + cfg.manual + ".";
+    }
+    el.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-cfg]"); if (t) { st.cfg = t.dataset.cfg; st.mask = false; draw(); return; }
+      t = e.target.closest("[data-a]"); if (t) { var a = t.dataset.a; if (a === "reset") { st.door = st.tamper = st.cut = st.short = st.mask = false; } else st[a] = !st[a]; draw(); return; }
+      if (e.target.closest("#zgo")) { chal = { n: 0, right: 0 }; nextRound(); return; }
+      t = e.target.closest("[data-ans]"); if (t && chal && !chal.done) answer(t.dataset.ans);
+    });
+    var STATES = [["normal", "Normal (healthy)"], ["alarm", "Alarm (contact open)"], ["tamperO", "Tamper: open circuit"], ["tamperS", "Tamper: short circuit"], ["mask", "Masked / fault"]];
+    function nextRound() {
+      if (chal.n >= 8) { var pct = chal.right / 8 * 100; award("o2zone", pct); $("#zch", el).innerHTML = '<div class="msg ' + (pct >= 75 ? "ok" : "warn") + '">Challenge done: <strong>' + chal.right + " / 8</strong>.</div><button class=\"btn primary\" id=\"zgo\">Try again</button>"; return; }
+      var keys = ["galaxy", "texDEOL", "texTEOL"], ck = keys[Math.floor(Math.random() * keys.length)], cfg = ZCFG[ck];
+      var pool = ["normal", "alarm", "tamperO", "tamperS"]; if (cfg.mask) pool.push("mask", "mask");
+      var s = pool[Math.floor(Math.random() * pool.length)];
+      var hs = { door: s === "alarm", tamper: s === "tamperO", cut: false, short: s === "tamperS", mask: s === "mask" };
+      if (s === "tamperO" && Math.random() < .5) { hs.tamper = false; hs.cut = true; }
+      var r = zoneReading(cfg, hs).r;
+      if (isFinite(r) && r > 1) r = r * (0.97 + Math.random() * 0.06);
+      chal.cur = s; chal.ck = ck;
+      $("#zch", el).innerHTML = "<p><strong>Round " + (chal.n + 1) + " of 8.</strong> " + cfg.name + ", zone wiring <em>" + cfg.wiring + "</em>.</p><div class=\"meter\"><div class=\"big\">" + fmtOhm(r) + '</div></div><div class="opt-row">' +
+        STATES.filter(function (x) { return x[0] !== "mask" || cfg.mask; }).map(function (x) { return '<button class="btn" data-ans="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    }
+    function answer(a) {
+      var ok = a === chal.cur; chal.n++; if (ok) chal.right++;
+      var lab = STATES.filter(function (x) { return x[0] === chal.cur; })[0][1];
+      $("#zch", el).insertAdjacentHTML("beforeend", '<div class="msg ' + (ok ? "ok" : "bad") + '">' + (ok ? "Correct." : "No: it was <strong>" + lab + "</strong>.") + " " + ZCFG[chal.ck].info.split(".")[0] + '.</div><button class="btn primary" id="znext">Next</button>');
+      $all("[data-ans]", el).forEach(function (b) { b.disabled = true; });
+      $("#znext", el).onclick = nextRound;
+    }
+    draw();
+  }
+});
+
+/* ================= OUTCOME 2: set / unset and zone types ================= */
+addSection({
+  id: "o2set", out: 2, kicker: "Outcome 2", nav: "Set and unset simulator", scored: true,
+  title: "Panel simulator: setting, unsetting and zone types",
+  blurb: "Set a small shop system with a final exit door, walk the entry route, use a shunt key and press a hold-up button. Six tasks to complete.",
+  render: function (el) {
+    var Z = [
+      { id: 1, name: "Front door", type: "Final exit", kind: "door" },
+      { id: 2, name: "Hall PIR", type: "Entry/exit route", kind: "pir" },
+      { id: 3, name: "Shop floor dual-tech", type: "Intruder (immediate)", kind: "pir" },
+      { id: 4, name: "Stock room window", type: "Intruder (immediate)", kind: "door" },
+      { id: 5, name: "Rear fire door", type: "24 hour (shunt key fitted)", kind: "door" },
+      { id: 6, name: "Counter hold-up button", type: "Hold-up (24 h, silent)", kind: "hua" },
+      { id: 7, name: "Panel lid", type: "Tamper (24 h)", kind: "lid" }
+    ];
+    var TASKS = [["setFinal", "Set the system and complete setting by closing the final exit door"], ["unset", "Come back in through the front door and unset inside the entry time"], ["expire", "Let the entry time run out (see what happens)"], ["fail", "Try to set with the stock room window open"], ["shunt", "Use the shunt key so the fire door can be opened without an alarm"], ["hua", "Press the counter hold-up button (dual push) and see the silent signal"]];
+    var st = { mode: "unset", exitMode: "final", entryT: 20, exitT: 20, timer: 0, code: "", open: {}, pir: {}, shunt: false, hua: false, log: [], arc: [], tasks: {}, exitDoorSeen: false, settle: 0, sounder: false, why: "" };
+    var done0 = JSON.parse(localStorage.getItem(KEY + ".o2set") || "{}"); st.tasks = done0;
+    function log(t) { var d = new Date(); st.log.unshift(("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2) + ":" + ("0" + d.getSeconds()).slice(-2) + "  " + t); st.log = st.log.slice(0, 40); }
+    function arc(t, cls) { st.arc.unshift('<span class="' + (cls || "i") + '">' + t + "</span>"); }
+    function task(k) { if (st.tasks[k]) return; st.tasks[k] = 1; try { localStorage.setItem(KEY + ".o2set", JSON.stringify(st.tasks)); } catch (e) {} award("o2set", Object.keys(st.tasks).length / TASKS.length * 100); log("✓ Task done: " + TASKS.filter(function (x) { return x[0] === k; })[0][1]); }
+    function active(z) { return z.kind === "pir" ? !!st.pir[z.id] : z.kind === "hua" ? st.hua : !!st.open[z.id]; }
+    function alarm(why, silent) {
+      st.mode = "alarm"; st.why = why; st.sounder = !silent; log("ALARM: " + why);
+      arc("ARC ◂ Intruder alarm: " + why, "u");
+    }
+    function trigger(z) {
+      var on = active(z);
+      if (!on) return;
+      if (z.kind === "hua") { log("Hold-up activated (dual push). Latched until reset with the key."); arc("ARC ◂ HOLD-UP ALARM Z6 Counter. Silent on site. ARC follows the hold-up response plan.", "c"); task("hua"); return; }
+      if (z.kind === "lid") { if (st.mode === "unset") { log("Tamper Z7 (unset): internal sounders only, by programming."); st.why = "Tamper Z7 (unset)"; st.sounder = false; st.tamperUnset = true; } else alarm("Tamper Z7 panel lid"); return; }
+      if (z.id === 5) { if (st.shunt) { log("Z5 fire door opened: shunted by key, no alarm."); if (st.mode === "unset") task("shunt"); return; } if (st.mode === "unset") { alarm("24 hour zone Z5 rear fire door opened (not shunted)"); return; } }
+      if (st.mode === "unset") { log("Z" + z.id + " " + z.name + " active (unset: logged only)"); return; }
+      if (st.mode === "exiting") {
+        if (z.id === 1) { st.exitDoorSeen = true; log("Final exit door opened during exit"); return; }
+        if (z.id === 2) return;
+        st.mode = "unset"; st.why = "Setting aborted"; log("Setting aborted: Z" + z.id + " " + z.name + " activated on the exit route? It is not an exit route zone."); st.failNote = "Setting failed: Z" + z.id + " is not on the exit route."; return;
+      }
+      if (st.mode === "set") {
+        if (z.id === 1) { st.mode = "entry"; st.timer = st.entryT; log("Initial entry door opened: entry timer " + st.entryT + " s started. Confirmation is disabled on the entry route."); return; }
+        alarm("Z" + z.id + " " + z.name + " (" + z.type + ")"); return;
+      }
+      if (st.mode === "entry") {
+        if (z.id === 1 || z.id === 2) return;
+        alarm("Z" + z.id + " " + z.name + ": left the entry route during entry time"); return;
+      }
+    }
+    function tryCode(action) {
+      var ok = st.code === "1234"; st.code = "";
+      if (!ok) { st.msg = "Wrong code. The user code is 1234."; return; }
+      st.msg = "";
+      if (action === "set") {
+        if (st.mode !== "unset") { st.msg = "Already setting or set."; return; }
+        var openZ = Z.filter(function (z) { return z.id !== 1 && z.id !== 2 && z.kind !== "hua" && z.kind !== "lid" && !(z.id === 5 && st.shunt) && active(z); });
+        if (openZ.length) { st.failNote = "Can't set: " + openZ.map(function (z) { return "Z" + z.id + " " + z.name; }).join(", ") + " open. Close it, or omit it if the user is allowed to."; log(st.failNote); if (openZ.some(function (z) { return z.id === 4; })) task("fail"); return; }
+        if (st.shunt) { st.failNote = "Can't set: the fire door shunt key is still turned on."; log(st.failNote); return; }
+        st.failNote = ""; st.mode = "exiting"; st.exitDoorSeen = !!st.open[1]; st.timer = st.exitT; st.settle = 0; log("Setting started by user 1 (" + (st.exitMode === "final" ? "complete by closing the final exit door" : "timed exit " + st.exitT + " s") + "). Exit tone on.");
+      } else {
+        if (st.mode === "unset" && !st.tamperUnset) { st.msg = "System is already unset."; return; }
+        if (st.mode === "entry") task("unset");
+        if (st.mode === "alarm") { log("Alarm reset by user code. Read the alarm memory and find the cause before you set again."); arc("ARC ◂ Unset after alarm (user 1)", "i"); }
+        else log("Unset by user 1 (code)."); if (st.mode !== "unset") arc("ARC ◂ Unset (user 1)", "i");
+        st.mode = "unset"; st.sounder = false; st.why = ""; st.tamperUnset = false;
+      }
+    }
+    var iv = setInterval(function () {
+      var changed = false, pirc = false;
+      Object.keys(st.pir).forEach(function (k) { if (st.pir[k] && Date.now() > st.pir[k]) { st.pir[k] = 0; changed = true; pirc = true; } });
+      var m0 = st.mode;
+      if (st.mode === "exiting") {
+        if (st.exitMode === "timed") {
+          st.timer -= 0.25; changed = true;
+          if (st.timer <= 0) { if (Z.some(function (z) { return (z.id === 1 || z.id === 4) && active(z); })) { st.mode = "unset"; st.failNote = "Fail to set: final exit door still open when the exit time ended. Internal sounders warn the user."; log(st.failNote); } else { st.mode = "set"; log("Exit time ended: system SET. (Timed exit is the least reliable way to complete setting.)"); arc("ARC ◂ Set (timed exit)", "i"); } }
+        } else if (st.exitDoorSeen && !st.open[1]) {
+          st.settle += 0.25; changed = true;
+          if (st.settle >= 2) { st.mode = "set"; log("Final exit door closed: setting complete. Confirmation tone / strobe flash."); arc("ARC ◂ Set (final exit)", "i"); task("setFinal"); }
+        }
+      }
+      if (st.mode === "entry") { st.timer -= 0.25; changed = true; if (st.timer <= 0) { alarm("Entry time expired: not unset in " + st.entryT + " s"); task("expire"); } }
+      if (changed) draw(!pirc && m0 === st.mode);
+    }, 250);
+    el.innerHTML = '<div class="work tasks-first"><div class="stack">' +
+      '<div class="card"><div id="sstat" class="status-big"></div><div class="lcd" id="lcd"></div><div id="kp" class="kpad"></div><p class="muted">User code <strong>1234</strong>. Key in the code then press SET or UNSET.</p></div>' +
+      '<div class="card"><strong>The building: tap a device to use it</strong><div class="zone-grid" id="zones" style="margin-top:6px"></div></div>' +
+      '<div class="row2"><div class="card"><strong>Panel event log</strong><div class="log" id="slog"></div></div><div class="card"><strong>Alarm receiving centre (ARC)</strong><div class="arc" id="sarc"></div></div></div></div>' +
+      '<aside class="aside stack"><div class="card"><strong>Tasks</strong><ul class="tasklist" id="tasks"></ul></div>' +
+      '<div class="card"><strong>Engineer settings</strong><div class="opt-row"><button class="btn" data-x="final">Complete setting: final exit door</button><button class="btn" data-x="timed">Timed exit</button></div>' +
+      '<label>Entry time (s) <input type="number" id="et" min="10" max="60" value="20"></label> <label>Exit time (s) <input type="number" id="xt" min="10" max="60" value="20"></label>' +
+      '<p class="muted">Real systems use longer times and the panel manual sets the allowed range. They are short here so you are not waiting.</p></div>' +
+      '<div class="card prose"><strong>Zone types</strong><p><strong>Final exit</strong>: the last door out; closing it completes setting. Opening it when set starts entry time.<br><strong>Entry/exit route</strong>: allowed to activate during entry and exit time only.<br><strong>Intruder</strong>: immediate alarm when set.<br><strong>24 hour</strong>: alarms set or unset (unless shunted).<br><strong>Hold-up</strong>: 24 hour, latching, normally silent to the ARC.<br><strong>Tamper</strong>: 24 hour; unset it is usually internal sounders only.</p></div></aside></div>';
+    $("#kp", el).innerHTML = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "OK"].map(function (k) { return '<button data-k="' + k + '">' + k + "</button>"; }).join("") + '<button class="go" data-k="SET">SET</button><button class="stop" data-k="UNSET" style="grid-column:span 2">UNSET / RESET</button>';
+    function draw(lite) {
+      var m = st.mode, sx = $("#sstat", el);
+      var label = { unset: "UNSET", exiting: "SETTING… exit " + (st.exitMode === "timed" ? Math.ceil(st.timer) + " s" : "(close the final exit door)"), set: "SET", entry: "ENTRY TIME " + Math.ceil(st.timer) + " s", alarm: "ALARM" }[m];
+      sx.textContent = label; sx.className = "status-big " + { unset: "st-unset", exiting: "st-exit", set: "st-set", entry: "st-entry", alarm: "st-alarm" }[m];
+      var l1 = m === "alarm" ? "ALARM " + st.why : m === "entry" ? "Enter code to unset" : m === "exiting" ? "Exit now…" : m === "set" ? "System set" : (st.tamperUnset ? "Tamper Z7 – enter code" : "Shop  " + new Date().toLocaleTimeString("en-GB").slice(0, 5));
+      $("#lcd", el).textContent = l1 + "\n" + (st.msg || st.failNote || "") + "\nCode: " + st.code.replace(/./g, "*") + (st.sounder ? "\n🔊 Internal + external sounders" : "") + (st.hua ? "\n(Hold-up latched)" : "");
+      if (!lite) $("#zones", el).innerHTML = Z.map(function (z) {
+        var on = active(z), btn;
+        if (z.kind === "door") btn = on ? "Close it" : "Open it";
+        else if (z.kind === "pir") btn = "Walk past it";
+        else if (z.kind === "hua") btn = on ? "Reset with the key" : "Press both buttons";
+        else btn = on ? "Refit the lid" : "Take the lid off";
+        return '<div class="zone' + (on ? " act" : "") + '"><strong>Z' + z.id + " " + z.name + '</strong><div class="zt">' + z.type + " · " + (on ? "ACTIVE" : "closed") + '</div><button class="btn" data-z="' + z.id + '">' + btn + "</button>" +
+          (z.id === 5 ? '<button class="btn' + (st.shunt ? " bad" : "") + '" data-shunt="1">' + (st.shunt ? "Turn shunt key OFF" : "Turn shunt key ON") + "</button>" : "") +
+          (z.id === 1 ? '<button class="btn" data-prox="1">Present prox tag at the outside reader</button>' : "") + "</div>";
+      }).join("");
+      $("#tasks", el).innerHTML = TASKS.map(function (t) { return '<li class="' + (st.tasks[t[0]] ? "done" : "") + '">' + t[1] + "</li>"; }).join("");
+      $("#slog", el).textContent = st.log.join("\n") || "(empty)";
+      $("#sarc", el).innerHTML = st.arc.join("\n") || "(no signals)";
+      $all("[data-x]", el).forEach(function (b) { b.classList.toggle("on", b.dataset.x === st.exitMode); });
+    }
+    el.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-k]");
+      if (t) { var k = t.dataset.k; if (/^\d$/.test(k)) { if (st.code.length < 6) st.code += k; } else if (k === "C") st.code = ""; else if (k === "SET") tryCode("set"); else if (k === "UNSET" || k === "OK") tryCode("unset"); draw(); return; }
+      t = e.target.closest("[data-z]");
+      if (t) { var z = Z.filter(function (x) { return x.id === +t.dataset.z; })[0];
+        if (z.kind === "pir") st.pir[z.id] = Date.now() + 2500;
+        else if (z.kind === "hua") { if (st.hua) { st.hua = false; log("Hold-up reset with the key."); arc("ARC ◂ Hold-up restored", "i"); draw(); return; } st.hua = true; }
+        else st.open[z.id] = !st.open[z.id];
+        if (active(z)) trigger(z); else if (z.id === 1) log("Front door closed");
+        draw(); return; }
+      if (e.target.closest("[data-shunt]")) { st.shunt = !st.shunt; log("Shunt key on Z5 turned " + (st.shunt ? "ON: the fire door is bridged" : "OFF: the fire door is protected again")); if (!st.shunt && st.open[5]) alarm("24 hour zone Z5: shunt removed with the door open"); draw(); return; }
+      if (e.target.closest("[data-prox]")) { if (st.mode === "set") { st.mode = "unset"; log("Unset before entry with a prox tag at the outside reader (a BS 8243 method). Now open the door."); arc("ARC ◂ Unset (prox, before entry)", "i"); } else log("Prox tag presented: system is not set."); draw(); return; }
+      t = e.target.closest("[data-x]"); if (t) { st.exitMode = t.dataset.x; draw(); }
+    });
+    el.addEventListener("change", function (e) { if (e.target.id === "et") st.entryT = Math.max(10, Math.min(60, +e.target.value || 20)); if (e.target.id === "xt") st.exitT = Math.max(10, Math.min(60, +e.target.value || 20)); });
+    log("Panel powered. System unset."); draw();
+    return function () { clearInterval(iv); };
+  }
+});
+
+/* ================= OUTCOME 3 ================= */
+addSection({
+  id: "o3pick", out: 3, kicker: "Outcome 3", nav: "Choose the detector", scored: true,
+  title: "Device selection: choose the right detector for the job",
+  blurb: "Ten real situations. Pick the device you would fit and find out why.",
+  render: function (el) {
+    mcqActivity(el, "o3pick", [
+      { q: "A conservatory with a radiator and strong afternoon sun. Grade 2 house. Which detector?", c: ["Dual-technology detector (PIR + microwave)", "Standard PIR", "Microwave-only detector", "Acoustic glass break detector"], a: 0, w: "Heat and sunlight can fool a PIR on its own. A dual-tech detector needs both sensors to agree, so a heater coming on does not cause an alarm." },
+      { q: "A newsagent's counter. Staff need to call the police without the robber knowing.", c: ["Fixed dual-push hold-up device, signalling silently to the ARC", "Single-push panic button wired to the external sounder", "A key switch", "A door contact on the till drawer"], a: 0, w: "Hold-up devices are 24 hour, latching and normally silent. BS 8243:2021 no longer allows single-push devices on police-response systems." },
+      { q: "A jeweller's shop window with large panes of glass. You want to detect the glass being broken before anyone is inside.", c: ["Acoustic glass break detector, tested with the maker's tester", "Ceiling-mount PIR", "Door contact on the window frame", "Microwave detector pointing at the street"], a: 0, w: "A glass break detector gives early warning of an attack on the glass. Test it with the manufacturer's glass break tester." },
+      { q: "A safe in a back office. The risk is someone drilling or cutting into it.", c: ["Shock / vibration (seismic) detector fixed to the safe", "Pet-tolerant PIR", "Acoustic glass break detector", "Roller shutter contact"], a: 0, w: "Shock and vibration detectors pick up an attack on the structure. Set the analyser so it ignores normal vibration." },
+      { q: "A listed building where the owner will not allow floors to be lifted or walls chased.", c: ["Ajax wireless detectors (for example MotionProtect and DoorProtect) on a hub", "Hard-wired double pole detectors", "Microwave-only detectors", "No detection is possible"], a: 0, w: "Wireless suits listed and finished buildings. Check the signal strength in the Ajax PRO app before fixing each device." },
+      { q: "A Grade 3 warehouse where staff could cover the detectors during the day to beat the alarm at night.", c: ["Grade 3 dual-tech detector with anti-mask (a tri-tech type), wired so the panel can report masking", "Grade 2 PIR with the LED turned off", "A microwave detector on its own", "A door contact on the office door"], a: 0, w: "Anti-mask detectors watch the area just in front of the lens and send a mask signal if they are covered or sprayed." },
+      { q: "A house with a medium-sized dog that has the run of the ground floor.", c: ["Pet-tolerant PIR fitted at exactly the height and angle in the manual", "Ceiling-mount 360° PIR", "Any PIR turned down to its lowest sensitivity", "Microwave-only detector"], a: 0, w: "Pet tolerance only works if the detector is fitted and set up exactly as the manual says, and within the pet size it is rated for." },
+      { q: "A unit with a large roller shutter door.", c: ["Heavy-duty roller shutter contact", "Standard surface reed contact", "Acoustic glass break detector", "Hold-up button"], a: 0, w: "Roller shutter contacts are floor-mounted heavy-duty contacts with armoured cable, built for the gap and movement of a shutter." },
+      { q: "A receptionist who walks around a large clinic and may need to call for help.", c: ["Portable hold-up device (wireless pendant)", "Fixed hold-up button under the desk only", "Door contact", "External sounder"], a: 0, w: "A portable hold-up device goes wherever the person goes. Check its battery and radio range at every visit." },
+      { q: "A long, narrow corridor in an office.", c: ["PIR with a long-range (corridor) lens", "Wide-angle PIR in the middle of the corridor", "Shock detector on the floor", "Glass break detector"], a: 0, w: "A corridor lens focuses the zones down a long narrow space. Mount it at the end, looking along the corridor." }
+    ], { intro: "Read the situation and pick the device you would fit." });
+  }
+});
+
+addSection({
+  id: "o3tech", out: 3, kicker: "Outcome 3", nav: "How detectors see", scored: true,
+  title: "How detectors see: PIR, microwave, dual-tech and anti-mask",
+  blurb: "Predict how each detector reacts to a heater, a moving curtain, a person or a sprayed lens, then reveal the answer.",
+  render: function (el) {
+    var EV = [
+      { e: "A person walks across the room", p: "y", m: "y", d: "y", am: "y", why: "Crossing the PIR zones gives a strong signal and the microwave sees the movement. Both agree, so the dual-tech goes into alarm." },
+      { e: "A person walks straight towards the detector", p: "m", m: "y", d: "y", am: "y", why: "A PIR is least sensitive to someone walking straight at it, because they don't cross many zones. Microwave is good at this. The dual-tech still alarms once the PIR picks the person up." },
+      { e: "A fan heater switches on", p: "y", m: "n", d: "n", am: "n", why: "A sudden change in heat can fool the PIR, but nothing is moving for the microwave. The dual-tech needs both, so no alarm." },
+      { e: "A curtain moves in a draught", p: "n", m: "y", d: "n", am: "n", why: "The microwave sees the movement, but a curtain is not warm, so the PIR stays quiet. No alarm from the dual-tech." },
+      { e: "Someone walks in the next room, behind a plasterboard wall", p: "n", m: "y", d: "n", am: "n", why: "Microwave passes through plasterboard, glass and thin timber. This is why microwave is rarely used on its own indoors." },
+      { e: "The lens is sprayed or covered during the day", p: "n", m: "n", d: "n", am: "k", why: "A normal detector can't tell it has been masked, so it goes blind. An anti-mask detector reports 'masked' to the panel, and the user is told to get it checked." },
+      { e: "The room is about as warm as a person (a hot summer day)", p: "m", m: "y", d: "m", am: "m", why: "A PIR needs a temperature difference. When the room is close to body temperature it becomes less sensitive, and so does any detector that needs the PIR to agree." }
+    ];
+    var COL = [["p", "PIR"], ["m", "Microwave"], ["d", "Dual-tech"], ["am", "Dual-tech + anti-mask"]];
+    var TXT = { y: "Alarm", n: "No alarm", m: "Weak / slow", k: "MASK signal" };
+    var guesses = {}, shown = {};
+    function draw() {
+      var right = 0, n = 0;
+      el.innerHTML = '<p class="lead">For each event, predict what the <strong>dual-tech</strong> detector does, then reveal the full row.</p><div class="table-wrap"><table class="tech-table"><thead><tr><th>Event</th>' + COL.map(function (c) { return "<th>" + c[1] + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        EV.map(function (ev, i) {
+          var row = "<tr><td>" + ev.e;
+          if (!shown[i]) row += '<div class="opt-row">' + ["y", "n", "m"].map(function (g) { return '<button class="btn' + (guesses[i] === g ? " on" : "") + '" data-g="' + i + ":" + g + '">' + TXT[g] + "</button>"; }).join("") + '<button class="btn primary" data-r="' + i + '"' + (guesses[i] ? "" : " disabled") + ">Reveal</button></div>";
+          else { n++; var ok = guesses[i] === ev.d; if (ok) right++; row += '<div class="msg ' + (ok ? "ok" : "bad") + '">' + (ok ? "Your prediction was right. " : "You said " + TXT[guesses[i]] + ". ") + ev.why + "</div>"; }
+          row += "</td>" + COL.map(function (c) { return shown[i] ? '<td class="' + (ev[c[0]] === "k" ? "y" : ev[c[0]]) + '">' + TXT[ev[c[0]]] + "</td>" : "<td>?</td>"; }).join("") + "</tr>";
+          return row;
+        }).join("") + "</tbody></table></div>" +
+        '<div class="msg">Predictions: <strong>' + right + " / " + n + '</strong> revealed so far.</div><button class="btn" data-reset="1">Start again</button>' +
+        '<p class="note">Quad PIRs use two dual-element sensors that must both agree. Tri-tech normally means dual-tech plus anti-masking. The exact behaviour of any detector is in its manual: anti-mask timing, sensitivity and pet settings vary between makes.</p>';
+      if (n === EV.length) award("o3tech", right / EV.length * 100);
+    }
+    el.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-g]"); if (t) { var p = t.dataset.g.split(":"); guesses[+p[0]] = p[1]; draw(); return; }
+      t = e.target.closest("[data-r]"); if (t) { shown[+t.dataset.r] = 1; draw(); return; }
+      if (e.target.closest("[data-reset]")) { guesses = {}; shown = {}; draw(); }
+    });
+    draw();
+  }
+});
+
+addSection({
+  id: "o3ajax", out: 3, kicker: "Outcome 3", nav: "Ajax wireless survey", scored: true,
+  title: "Wireless survey: Ajax signal strength before you fix",
+  blurb: "Walk a house with an Ajax hub. Check each spot's signal bars and decide: fix it, move it, or add a ReX 2 range extender.",
+  render: function (el) {
+    var ROOMS = [
+      { n: "Hall (hub here)", hub: true },
+      { n: "Front door", bars: 3, dev: "DoorProtect", a: "fix", why: "3 bars, close to the hub. Fix it and record the signal strength." },
+      { n: "Lounge", bars: 3, dev: "MotionProtect", a: "fix", why: "Strong signal. Fix it." },
+      { n: "Kitchen", bars: 2, dev: "MotionProtect", a: "fix", why: "2 bars is fine. Record it at commissioning." },
+      { n: "Garage (metal up-and-over door)", bars: 0, dev: "DoorProtect", a: "rex", why: "No signal through the metal door and block wall. Moving it a little won't help: add a ReX 2 range extender or run a wired zone." },
+      { n: "Back bedroom", bars: 1, dev: "MotionProtect", a: "move", why: "Only 1 bar. Try another spot in the room (higher, away from the metal radiator) and test again before you fix it." },
+      { n: "Utility room (washing machine, boiler)", bars: 1, dev: "MotionProtect", a: "move", why: "1 bar, with big metal appliances in the way. Move the device and re-test; add a ReX 2 if it still can't reach 2 bars." },
+      { n: "Garden office (20 m away)", bars: 0, dev: "MotionProtect Outdoor", a: "rex", why: "Too far through two external walls. A ReX 2 in the house nearest the office, or a separate hub, is needed." },
+      { n: "Landing", bars: 3, dev: "MotionProtect", a: "fix", why: "Strong signal. Fix it." }
+    ];
+    var pick = {}, cur = 1;
+    function bars(n) { return '<span class="bars" aria-label="' + n + ' bars">' + [1, 2, 3].map(function (i) { return '<i class="' + (i <= n ? "on" : "") + '" style="height:' + (6 + i * 5) + 'px"></i>'; }).join("") + "</span>"; }
+    function draw() {
+      var r = ROOMS[cur], done = Object.keys(pick).length, right = Object.keys(pick).filter(function (k) { return pick[k] === ROOMS[k].a; }).length;
+      el.innerHTML = '<div class="work tasks-first"><div class="stack"><div class="plan">' + ROOMS.map(function (x, i) {
+        return '<button class="room' + (x.hub ? " hub" : "") + (i === cur ? " on" : "") + '" data-r="' + i + '"' + (x.hub ? " disabled" : "") + "><strong>" + x.n + "</strong><br>" + (x.hub ? "Ajax Hub 2 Plus" : (pick[i] ? (pick[i] === x.a ? "✓ " : "✗ ") + { fix: "Fix", move: "Move", rex: "ReX 2" }[pick[i]] : "tap to test")) + "</button>";
+      }).join("") + "</div></div>" +
+        '<aside class="aside stack"><div class="card"><strong>' + r.n + "</strong><p>Device: Ajax " + r.dev + '</p><div class="meter"><small>Ajax PRO app · Jeweller signal strength</small><div class="big">' + bars(r.bars) + " " + r.bars + " / 3</div></div>" +
+        (pick[cur] ? '<div class="msg ' + (pick[cur] === r.a ? "ok" : "bad") + '">' + r.why + "</div>" : '<div class="opt-row"><button class="btn" data-a="fix">Fix it here</button><button class="btn" data-a="move">Move and re-test</button><button class="btn" data-a="rex">Add a ReX 2 / wired zone</button></div>') +
+        '</div><div class="msg">Checked ' + done + " of 8 · right " + right + "</div>" +
+        '<p class="note">Ajax advise against fixing a device where the signal is one bar or none; aim for two or three bars. Check signal strength <em>before</em> you fix, and record it at commissioning and every maintenance visit. Ajax uses the 868 MHz band in the UK, with two-way, encrypted, supervised radio (tested to BS EN 50131-5-3).</p></aside></div>';
+      if (done === 8 && !draw.saved) { draw.saved = 1; award("o3ajax", right / 8 * 100); }
+    }
+    el.addEventListener("click", function (e) {
+      var t = e.target.closest("[data-r]"); if (t) { cur = +t.dataset.r; draw(); return; }
+      t = e.target.closest("[data-a]"); if (t && !pick[cur]) { pick[cur] = t.dataset.a; var nx = ROOMS.findIndex(function (x, i) { return !x.hub && !pick[i]; }); draw(); }
+    });
+    draw();
+  }
+});
+
+/* ================= OUTCOME 4 ================= */
+addSection({
+  id: "o4panel", out: 4, kicker: "Outcome 4", nav: "Panel parts and types", scored: true,
+  title: "Control panels: parts, functions and types",
+  blurb: "Name the parts of a panel, set the timers, and sort the features of conventional, multiplex and wireless systems.",
+  render: function (el) {
+    return tabs(el, ["1 Parts of a panel", "2 Conventional, multiplex or wireless?", "3 Timers and functions"], [
+      function (b) {
+        matchActivity(b, "o4panel", [
+          { q: "Reduces 230 V AC to a low AC voltage for the board", a: "Step-down transformer", why: "Some panels use a switch-mode supply instead. Check the rating label." },
+          { q: "Where the transformer output connects to the board", a: "AC in", why: "Low-voltage AC terminals on the PCB." },
+          { q: "Regulated DC supply (about 13.7 V) for detectors and keypads", a: "AUX / DC out", why: "Fused or current-limited. The total AUX load must stay within the rating." },
+          { q: "Runs the system when the mains fails", a: "Standby battery", why: "12 V sealed lead acid, sized by the battery calculation." },
+          { q: "Protect the mains, battery, AUX and bell supplies", a: "Fuses", why: "Replace only with the type and rating in the manual." },
+          { q: "Where detection circuits connect (Z1, Z2…)", a: "Zone terminals", why: "Wired and programmed to the zone wiring type, e.g. Texecom DEOL 4K7/2K2." },
+          { q: "Connect keypads and expanders (power + data)", a: "Keypad / bus terminals", why: "Galaxy uses a 4-core RS-485 style bus (+12 V, 0 V, A, B). Texecom keypads connect to the network terminals. Check the manual for the names." },
+          { q: "Connect the external sounder: hold-off, bell trigger, strobe trigger and tamper return", a: "Bell, strobe and tamper return", why: "See Outcome 5 for SAB and SCB wiring." },
+          { q: "Slot or terminals for an IP, 4G or dual-path communicator such as a CSL DualCom", a: "Communication", why: "Sends alarms, faults and set/unset signals to the ARC." },
+          { q: "USB, IP or app connection for programming software", a: "Programming port", why: "Older panels used RS-232." },
+          { q: "Switches that protect the panel case from being opened or pulled off the wall", a: "Lid and back tamper", why: "24 hour tamper protection for the panel itself." }
+        ], ["Step-down transformer", "AC in", "AUX / DC out", "Standby battery", "Fuses", "Zone terminals", "Keypad / bus terminals", "Bell, strobe and tamper return", "Communication", "Programming port", "Lid and back tamper"], "Match each job to the part of the control panel.");
+      },
+      function (b) {
+        matchActivity(b, "o4panel", [
+          { q: "Every detector is wired back to its own zone terminals on the main board (star wiring)", a: "Conventional", why: "Simple and cheap; suits small sites not likely to be extended." },
+          { q: "A 4-core data bus links keypads, zone expanders and output expanders, each with its own address", a: "Multiplex (bus)", why: "Detectors wire to the nearest expander, saving long cable runs." },
+          { q: "Lowest labour cost, highest equipment cost, batteries in every device", a: "Wireless / hybrid", why: "Quick to fit with little cabling; batteries need replacing every few years." },
+          { q: "Usually Grade 2, limited by the zones on the board", a: "Conventional", why: "Extra zones need expansion cards, adding cost and cabling." },
+          { q: "Large, higher-grade sites; Grade 2 and 3 common", a: "Multiplex (bus)", why: "e.g. Honeywell Galaxy Flex, Texecom Premier Elite, Orisec CP range with bus expanders." },
+          { q: "Ideal for listed buildings and quick installs; limited by receiver capacity and range", a: "Wireless / hybrid", why: "e.g. Ajax, Texecom Ricochet. A hybrid adds a wireless expander to a wired panel." },
+          { q: "Long star cable runs from every device back to the panel", a: "Conventional", why: "That's the main drawback on bigger buildings." },
+          { q: "Uses power expanders on the bus to feed devices far from the panel", a: "Multiplex (bus)", why: "A power expander has its own mains supply, battery and monitoring." }
+        ], ["Conventional", "Multiplex (bus)", "Wireless / hybrid"], "Sort each statement into the right type of control equipment.");
+      },
+      function (b) {
+        matchActivity(b, "o4panel", [
+          { q: "Time allowed to reach the keypad after opening the initial entry door", a: "Entry time", why: "Keep the entry route short and the keypad near the door." },
+          { q: "Time allowed to leave after starting to set (timed exit only)", a: "Exit time", why: "Most systems now complete setting with the final exit door instead." },
+          { q: "Delay before the external sounder starts, so the ARC gets the signal first", a: "Bell delay", why: "Only used where the alarm is signalled to an ARC." },
+          { q: "How long the external sounder runs before it stops (no more than 15 minutes in the UK)", a: "Bell time", why: "Must never be set to sound without limit. The strobe can carry on." },
+          { q: "Lets the user set only part of the building, e.g. downstairs at night", a: "Part setting", why: "Common in homes." },
+          { q: "Splits a building so each part is set separately, e.g. two tenants", a: "Areas / partitions", why: "Modern panels use areas instead of shunt locks for multi-tenant sites." },
+          { q: "A record of every set, unset, alarm, fault and user action", a: "Event log", why: "Its size depends on the grade. Remote checks to BS 9263 look at at least the last 40 events." }
+        ], ["Entry time", "Exit time", "Bell delay", "Bell time", "Part setting", "Areas / partitions", "Event log"], "Match each panel function to its description.");
+      }
+    ]);
+  }
+});
+
+var PD6662 = { 1: 12, 2: 12, 3: 24, 4: 24 };
+var BATTS = [7, 12, 17, 18, 24, 38];
+addSection({
+  id: "o4batt", out: 4, kicker: "Outcome 4", nav: "Battery and power calculator", scored: true,
+  title: "Standby battery, PSU load and voltage drop",
+  blurb: "Work out the battery size using the PD 6662 standby times, check the PSU load and the voltage at the end of a long cable. Calculators allowed.",
+  render: function (el) {
+    return tabs(el, ["1 Battery calculator", "2 Practice questions", "3 Voltage drop", "4 PSU load check"], [
+      function (b) {
+        var rows = [["Panel (main board)", 1, 120, 150], ["Keypad", 1, 60, 60], ["PIR", 6, 15, 15], ["IP/4G communicator", 1, 80, 150], ["External sounder (charging / in alarm)", 1, 0, 400]];
+        var g = 3, alarmMin = 15, age = 1.25;
+        function calc() {
+          var sb = 0, al = 0; rows.forEach(function (r) { sb += r[1] * r[2]; al += r[1] * r[3]; });
+          var h = PD6662[g], sbA = sb / 1000, alA = al / 1000, sbAh = sbA * h, alAh = alA * alarmMin / 60, tot = sbAh + alAh, need = tot * age;
+          var batt = BATTS.filter(function (x) { return x >= need - 1e-9; })[0];
+          return { sbA: sbA, alA: alA, h: h, sbAh: sbAh, alAh: alAh, tot: tot, need: need, batt: batt };
+        }
+        function draw() {
+          var c = calc();
+          b.innerHTML = '<div class="row2"><div class="calc"><div class="opt-row"><strong style="align-self:center">Grade:</strong>' + [1, 2, 3, 4].map(function (x) { return '<button class="btn' + (x === g ? " on" : "") + '" data-g="' + x + '">Grade ' + x + " · " + PD6662[x] + " h</button>"; }).join("") + "</div>" +
+            '<div class="table-wrap"><table><thead><tr><th>Device</th><th>Qty</th><th>Standby mA (each)</th><th>Alarm mA (each)</th><th></th></tr></thead><tbody>' +
+            rows.map(function (r, i) { return '<tr><td><input type="text" data-i="' + i + '" data-c="0" value="' + esc(r[0]) + '"></td><td><input type="number" min="0" data-i="' + i + '" data-c="1" value="' + r[1] + '"></td><td><input type="number" min="0" data-i="' + i + '" data-c="2" value="' + r[2] + '"></td><td><input type="number" min="0" data-i="' + i + '" data-c="3" value="' + r[3] + '"></td><td><button class="btn" data-del="' + i + '" aria-label="Remove">✕</button></td></tr>'; }).join("") +
+            '</tbody></table></div><div class="opt-row"><button class="btn" data-add="1">+ Add a device</button><label>Alarm time (min) <input type="number" id="am" min="0" max="60" value="' + alarmMin + '"></label><label>Ageing allowance × <input type="number" id="ag" step="0.05" min="1" max="2" value="' + age + '"></label></div>' +
+            '<p class="muted">Currents are the example figures from your notes. On a real job, take every figure from the data sheet for that device (Galaxy, Texecom, Orisec, CSL and so on), and use the PSU’s own figure for the panel.</p></div>' +
+            '<div class="result-box"><span class="step">Step 1: standby current = <strong style="font-size:inherit">' + c.sbA.toFixed(3) + " A</strong></span>" +
+            '<span class="step">Step 2: ' + c.sbA.toFixed(3) + " A × " + c.h + " h (Grade " + g + ", PD 6662) = " + c.sbAh.toFixed(2) + " Ah</span>" +
+            '<span class="step">Step 3: alarm ' + c.alA.toFixed(3) + " A × " + (alarmMin / 60).toFixed(2) + " h = " + c.alAh.toFixed(2) + " Ah</span>" +
+            '<span class="step">Step 4: (' + c.sbAh.toFixed(2) + " + " + c.alAh.toFixed(2) + ") = " + c.tot.toFixed(2) + " Ah × " + age + " = " + c.need.toFixed(2) + ' Ah</span><span class="step" style="margin-top:8px">Fit the next size up:</span><strong>' + (c.batt ? c.batt + " Ah battery" : "Bigger than 38 Ah: split the load with a power expander or extra PSU") + "</strong>" +
+            '<span class="step" style="margin-top:6px">Check it fits the case and that the PSU can recharge it in the time the manual requires.</span></div></div>' +
+            '<p class="note">UK standby times (PD 6662): Grades 1 and 2: 12 hours; Grades 3 and 4: 24 hours. BS EN 50131-6 gives different (longer) figures for Grades 3 and 4; for UK systems to PD 6662 use the times here. Common 12 V SLA sizes: 7, 12, 17/18, 24 and 38 Ah.</p>';
+        }
+        b.addEventListener("click", function (e) {
+          var t = e.target.closest("[data-g]"); if (t) { g = +t.dataset.g; draw(); return; }
+          t = e.target.closest("[data-del]"); if (t) { rows.splice(+t.dataset.del, 1); draw(); return; }
+          if (e.target.closest("[data-add]")) { rows.push(["New device", 1, 0, 0]); draw(); }
+        });
+        b.addEventListener("change", function (e) {
+          var t = e.target; if (t.dataset.i != null) { var c = +t.dataset.c; rows[+t.dataset.i][c] = c === 0 ? t.value : Math.max(0, +t.value || 0); draw(); return; }
+          if (t.id === "am") { alarmMin = Math.max(0, +t.value || 0); draw(); } if (t.id === "ag") { age = Math.max(1, +t.value || 1.25); draw(); }
+        });
+        draw();
+      },
+      function (b) {
+        var n = 0, right = 0, q = null;
+        function make() {
+          var g = 1 + Math.floor(Math.random() * 4), pirs = 3 + Math.floor(Math.random() * 8), pirmA = [10, 12, 15, 20][Math.floor(Math.random() * 4)];
+          var panel = [80, 100, 120, 150][Math.floor(Math.random() * 4)], kp = [40, 60, 80][Math.floor(Math.random() * 3)], kps = 1 + Math.floor(Math.random() * 2), comm = [60, 80, 100][Math.floor(Math.random() * 3)];
+          var sounder = [300, 400, 500][Math.floor(Math.random() * 3)], mins = 15;
+          var sb = (panel + kp * kps + pirs * pirmA + comm) / 1000, al = (panel + kp * kps + pirs * pirmA + comm + sounder + 70) / 1000;
+          var need = (sb * PD6662[g] + al * mins / 60) * 1.25;
+          q = { g: g, txt: "A Grade " + g + " system has: a panel drawing " + panel + " mA, " + kps + " keypad" + (kps > 1 ? "s" : "") + " at " + kp + " mA each, " + pirs + " PIRs at " + pirmA + " mA each and a communicator at " + comm + " mA. In alarm the total current rises to " + Math.round(al * 1000) + " mA for " + mins + " minutes. Use the PD 6662 standby time and an ageing allowance of × 1.25.", need: need, batt: BATTS.filter(function (x) { return x >= need; })[0] || 38, sb: sb, al: al, mins: mins };
+        }
+        function draw(fb) {
+          b.innerHTML = '<p class="lead">Five random questions. Use a calculator. Answer to 1 decimal place.</p><div class="msg">Question ' + Math.min(n + 1, 5) + " of 5 · right so far " + right + "</div>" +
+            (n < 5 ? '<div class="card"><p>' + q.txt + '</p><div class="opt-row"><label>Battery capacity needed (Ah) <input type="number" step="0.1" id="pa"></label><label>Battery to fit <select id="pb"><option value="">Choose…</option>' + BATTS.map(function (x) { return "<option>" + x + "</option>"; }).join("") + '</select></label><button class="btn primary" id="pc">Check</button></div></div>' : '<button class="btn primary" id="pr">Have another go</button>') + (fb || "");
+          var pc = $("#pc", b); if (pc) pc.onclick = function () {
+            var v = +$("#pa", b).value, bt = +$("#pb", b).value, ok1 = Math.abs(v - q.need) <= Math.max(0.15, q.need * 0.02), ok2 = bt === q.batt;
+            if (ok1 && ok2) right++;
+            var h = PD6662[q.g];
+            var f = '<div class="msg ' + (ok1 && ok2 ? "ok" : "bad") + '">' + (ok1 && ok2 ? "Correct. " : "Not quite. ") + "Working: standby " + q.sb.toFixed(3) + " A × " + h + " h = " + (q.sb * h).toFixed(2) + " Ah; alarm " + q.al.toFixed(3) + " A × " + (q.mins / 60).toFixed(2) + " h = " + (q.al * q.mins / 60).toFixed(2) + " Ah; total × 1.25 = <strong>" + q.need.toFixed(2) + " Ah</strong>, so fit a <strong>" + q.batt + " Ah</strong> battery.</div>";
+            n++; if (n === 5) award("o4batt", right / 5 * 100); else make();
+            draw(f);
+          };
+          var pr = $("#pr", b); if (pr) pr.onclick = function () { n = 0; right = 0; make(); draw(); };
+        }
+        make(); draw();
+      },
+      function (b) {
+        var L = 50, I = 0.3, rpm = 0.08, V = 13.7, cores = 1, vmin = 10.5;
+        function draw() {
+          var R = 2 * L * rpm / cores, Vd = I * R, Vend = V - Vd;
+          b.innerHTML = '<div class="row2"><div class="calc stack"><label>Cable length (m) <input type="number" id="vl" value="' + L + '"></label><label>Current at the far end (A) <input type="number" step="0.01" id="vi" value="' + I + '"></label>' +
+            '<label>Resistance per metre per core (Ω) <input type="number" step="0.005" id="vr" value="' + rpm + '"></label><label>Supply voltage at the panel (V) <input type="number" step="0.1" id="vv" value="' + V + '"></label>' +
+            '<label>Cores used for + and for − <select id="vc"><option value="1"' + (cores === 1 ? " selected" : "") + '>1 each</option><option value="2"' + (cores === 2 ? " selected" : "") + '>2 each (doubled up)</option></select></label><label>Lowest working voltage of the device (V, from its manual) <input type="number" step="0.1" id="vm" value="' + vmin + '"></label></div>' +
+            '<div class="result-box"><span class="step">Loop resistance = 2 × ' + L + " m × " + rpm + " Ω" + (cores > 1 ? " ÷ 2" : "") + " = " + R.toFixed(2) + ' Ω</span><span class="step">Voltage drop = ' + I + " A × " + R.toFixed(2) + " Ω = " + Vd.toFixed(2) + ' V</span><span class="step">Voltage at the device:</span><strong>' + Vend.toFixed(2) + " V</strong><span class=\"step\">" +
+            (Vend >= vmin ? "✓ Above the " + vmin + " V minimum." : "✗ Below the " + vmin + " V minimum. Double up the power cores, use a thicker cable, or fit a power expander near the devices.") + "</span></div></div>" +
+            '<p class="note">Remember the current goes out on one core and back on the other, so double the length. 7/0.2 alarm cable is about 0.08 Ω per metre per core: check the cable data. The example in your notes: 0.3 A at the end of 50 m gives 2.4 V drop, so the devices get about 11.3 V.</p>';
+        }
+        b.addEventListener("change", function (e) {
+          var v = +e.target.value; switch (e.target.id) { case "vl": L = v; break; case "vi": I = v; break; case "vr": rpm = v; break; case "vv": V = v; break; case "vc": cores = v; break; case "vm": vmin = v; break; } draw();
+        });
+        draw();
+      },
+      function (b) {
+        var aux = 1.0, items = [["Keypads", 2, 60], ["PIRs / dual-tech", 10, 15], ["Zone expander", 1, 50], ["CSL DualCom communicator", 1, 80], ["Prox reader", 1, 70]];
+        function draw() {
+          var tot = items.reduce(function (s, r) { return s + r[1] * r[2]; }, 0) / 1000;
+          b.innerHTML = '<p class="lead">Every panel and PSU has a maximum current. It must cover all the AUX loads <em>and</em> recharge the battery.</p><div class="row2"><div class="calc"><label>PSU current available for AUX devices (A, from the manual) <input type="number" step="0.1" id="aux" value="' + aux + '"></label>' +
+            '<div class="table-wrap"><table><thead><tr><th>Device</th><th>Qty</th><th>mA each</th></tr></thead><tbody>' + items.map(function (r, i) { return "<tr><td>" + r[0] + '</td><td><input type="number" min="0" data-i="' + i + '" value="' + r[1] + '"></td><td>' + r[2] + "</td></tr>"; }).join("") + "</tbody></table></div></div>" +
+            '<div class="result-box"><span class="step">Total AUX load</span><strong>' + tot.toFixed(2) + " A of " + aux.toFixed(2) + ' A</strong><div class="scorebar" style="margin:8px 0"><i style="width:' + Math.min(100, tot / aux * 100) + "%;background:" + (tot > aux ? "#ff8a80" : tot > aux * 0.8 ? "#ffd180" : "#a5d6a7") + '"></i></div><span class="step">' +
+            (tot > aux ? "Overloaded. The voltage will drop and the battery won't recharge properly. Fit a power expander (bus PSU) or a standalone PSU to BS EN 50131-6 of the right grade, with its fault outputs wired back to the panel." : tot > aux * 0.8 ? "Close to the limit. Leave headroom for battery recharge and future devices." : "Within the rating, with headroom.") + "</span></div></div>";
+        }
+        b.addEventListener("change", function (e) { if (e.target.id === "aux") aux = Math.max(0.1, +e.target.value || 1); else if (e.target.dataset.i != null) items[+e.target.dataset.i][1] = Math.max(0, +e.target.value || 0); draw(); });
+        draw();
+      }
+    ]);
+  }
+});
+
+/* ================= OUTCOME 5 ================= */
+addSection({
+  id: "o5sig", out: 5, kicker: "Outcome 5", nav: "Confirmation and signalling", scored: true,
+  title: "Confirmation and signalling: BS 8243, ATS paths and CSL DualCom",
+  blurb: "Make the ARC see a confirmed alarm, prove the same detector twice doesn't count, then pull the IP or 4G path and watch a dual-path communicator cope.",
+  render: function (el) {
+    return tabs(el, ["1 Sequential confirmation", "2 Notification options", "3 Dual-path signalling"], [
+      function (b) {
+        var DET = [[1, "Front door (initial entry)"], [2, "Hall PIR (entry route)"], [3, "Shop floor dual-tech"], [4, "Stock room PIR"], [5, "Rear door contact"]];
+        var TASKS = [["conf", "Get a confirmed alarm"], ["same", "Show that the same detector twice does not confirm"], ["exp", "Let the confirmation time run out"], ["entry", "Trigger detectors while entry time is running"]];
+        var st = { t: 0, win: 30, first: null, entry: false, arc: [], tasks: {} };
+        function tm(m) { var h = 2 + Math.floor(m / 60), mm = m % 60; return ("0" + h).slice(-2) + ":" + ("0" + mm).slice(-2); }
+        function arc(t, c) { st.arc.unshift('<span class="' + c + '">' + tm(st.t) + "  " + t + "</span>"); }
+        function task(k) { if (!st.tasks[k]) { st.tasks[k] = 1; award("o5sig", Object.keys(st.tasks).length / TASKS.length * 100); } }
+        function hit(id) {
+          var name = "Z" + id + " " + DET.filter(function (d) { return d[0] === id; })[0][1];
+          if (st.entry) { arc("Unconfirmed alarm " + name + " (entry time running: confirmation disabled on entry, so at most an unconfirmed alarm). ARC calls the keyholder.", "u"); task("entry"); return; }
+          if (!st.first) { st.first = { id: id, t: st.t }; arc("UNCONFIRMED intruder alarm " + name + ". Confirmation timer started (" + st.win + " min). ARC calls the keyholder; no police dispatch yet.", "u"); return; }
+          if (id === st.first.id) { arc(name + " activated again. Same detector: this does NOT confirm.", "i"); task("same"); return; }
+          arc("CONFIRMED intruder alarm: Z" + st.first.id + " then Z" + id + " within " + (st.t - st.first.t) + " min. ARC passes it to Police Scotland with the URN.", "c"); task("conf"); st.first = null;
+        }
+        function adv(m) {
+          for (var i = 0; i < m; i++) { st.t++; if (st.first && st.t - st.first.t >= st.win) { arc("Confirmation time ended with no second detector. The alarm stays unconfirmed.", "i"); st.first = null; task("exp"); } }
+        }
+        function draw() {
+          b.innerHTML = '<div class="work tasks-first"><div class="stack"><div class="status-big st-set">System SET · clock ' + tm(st.t) + (st.first ? " · confirmation window: " + (st.win - (st.t - st.first.t)) + " min left" : "") + "</div>" +
+            '<div class="zone-grid">' + DET.map(function (d) { return '<div class="zone"><strong>Z' + d[0] + "</strong> " + d[1] + '<button class="btn" data-d="' + d[0] + '">Trigger it</button></div>'; }).join("") + "</div>" +
+            '<div class="opt-row"><button class="btn" data-adv="5">+5 minutes</button><button class="btn" data-adv="15">+15 minutes</button><button class="btn' + (st.entry ? " bad" : "") + '" data-entry="1">' + (st.entry ? "Entry time running (tap to stop)" : "Open the initial entry door (start entry time)") + '</button><label>Confirmation time <select id="cw">' + [30, 45, 60].map(function (x) { return "<option" + (x === st.win ? " selected" : "") + ">" + x + "</option>"; }).join("") + '</select> min</label><button class="btn gold" data-clr="1">Reset</button></div>' +
+            '<div class="card"><strong>ARC screen</strong><div class="arc">' + (st.arc.join("\n") || "(waiting)") + "</div></div></div>" +
+            '<aside class="aside stack"><div class="card"><strong>Tasks</strong><ul class="tasklist">' + TASKS.map(function (t) { return '<li class="' + (st.tasks[t[0]] ? "done" : "") + '">' + t[1] + "</li>"; }).join("") + "</ul></div>" +
+            '<div class="card prose"><p><strong>Sequential confirmation</strong>: two or more <em>separate</em> detectors, covering different areas, activate within the confirmation time. The idea started in DD 243 and is now in BS 8243:2021, where sequential confirmation is one option alongside audio and visual confirmation (it is no longer compulsory).</p><p class="muted">Panels allow a confirmation time to be set; the lab uses 30–60 minutes. Check the figure in the college copy of BS 8243:2021 before you quote it.</p></div></aside></div>';
+        }
+        b.addEventListener("click", function (e) {
+          var t = e.target.closest("[data-d]"); if (t) { hit(+t.dataset.d); draw(); return; }
+          t = e.target.closest("[data-adv]"); if (t) { adv(+t.dataset.adv); draw(); return; }
+          if (e.target.closest("[data-entry]")) { st.entry = !st.entry; if (st.entry) arc("Initial entry door opened: entry timer running.", "i"); draw(); return; }
+          if (e.target.closest("[data-clr]")) { st.t = 0; st.first = null; st.entry = false; st.arc = []; draw(); }
+        });
+        b.addEventListener("change", function (e) { if (e.target.id === "cw") { st.win = +e.target.value; draw(); } });
+        draw();
+      },
+      function (b) {
+        var T = [["Grade 2", "A", "2 remotely powered WDs", "SP2"], ["Grade 2", "B", "1 self-powered WD", "SP2"], ["Grade 2", "C", "optional", "DP1"], ["Grade 2", "D", "optional", "SP3"], ["Grade 2", "E", "1 self-powered WD", "optional (audible only)"], ["Grade 2", "F", "optional", "DP2"], ["Grade 3", "A / B", "2 remotely powered WDs / 1 self-powered WD", "SP3"], ["Grade 3", "C / D / E", "optional", "DP2 / SP4 / DP3"]];
+        var h = '<p class="lead">Notification is how the system tells people: warning devices on site, signalling to an ARC, or both. BS EN 50131-1 gives lettered options for each grade.</p><div class="table-wrap"><table><thead><tr><th>Grade</th><th>Option</th><th>Warning devices</th><th>ATS category</th></tr></thead><tbody>' +
+          T.map(function (r) { return "<tr><td>" + r.join("</td><td>") + "</td></tr>"; }).join("") + '</tbody></table></div><p class="note"><strong>SP</strong> = single path (one route to the ARC). <strong>DP</strong> = dual path (two independent routes, e.g. IP and 4G). The number is the performance category from BS EN 50136-1: the higher the number, the faster a failed path must be reported. Grade 1 and 4 options are in BS EN 50131-1 Table 10. Old paperwork may use the PD 6662:2010 letters, so check the edition.</p><div id="nq"></div>';
+        b.innerHTML = h;
+        mcqActivity($("#nq", b), "o5sig", [
+          { q: "A Grade 2 shop wants no external sounder at all, but signalling to an ARC. Which ATS category does option F need?", c: ["DP2", "SP2", "SP3", "None"], a: 0, w: "Grade 2 option F: warning devices optional, DP2 ATS." },
+          { q: "What does DP mean?", c: ["Dual path: two independent routes to the ARC", "Double pole wiring", "Detector priority", "Delayed panic"], a: 0, w: "e.g. IP broadband and 4G mobile together, as on a CSL DualCom." },
+          { q: "Grade 3 option A needs which ATS category?", c: ["SP3", "SP2", "DP1", "No ATS"], a: 0, w: "Grade 3 A/B: SP3 with 2 remotely powered WDs or 1 self-powered WD." },
+          { q: "Why must a PSTN-only communicator be replaced?", c: ["UK analogue phone lines are being switched off (final date 31 January 2027)", "PSTN is too fast for the ARC", "PSTN is only allowed on Grade 4", "It can't send a set signal"], a: 0, w: "Upgrade to IP and/or 4G. Speech diallers that ring the user are not acceptable for police response." }
+        ], { noShuffle: true, intro: "Quick check on the table." });
+      },
+      function (b) {
+        var st = { dual: true, ip: true, g4: true, out: [] };
+        function draw() {
+          var paths = (st.ip ? 1 : 0) + (st.g4 && st.dual ? 1 : 0);
+          var status = st.dual ? (paths === 2 ? ["Both paths healthy", "st-unset"] : paths === 1 ? ["One path down: alarms still get through on the other. ARC logs a path fault.", "st-exit"] : ["Both paths down: ATS failure. ARC acts on the failure; site visit needed.", "st-alarm"]) : (st.ip ? ["Single path healthy", "st-unset"] : ["Only path down: no alarms can reach the ARC. ARC reports the path failure.", "st-alarm"]);
+          b.innerHTML = '<div class="work tasks-first"><div class="stack"><div class="opt-row"><button class="btn' + (st.dual ? " on" : "") + '" data-m="dual">CSL DualCom: IP + 4G (dual path)</button><button class="btn' + (!st.dual ? " on" : "") + '" data-m="single">IP only (single path)</button></div>' +
+            '<svg viewBox="0 0 600 190" style="width:100%;background:#fffdf8;border:1px solid #d9d0c1;border-radius:10px"><rect x="10" y="60" width="120" height="70" rx="8" fill="#2a2a28"/><text x="70" y="90" fill="#fff" text-anchor="middle" font-size="14">Panel +</text><text x="70" y="108" fill="#fff" text-anchor="middle" font-size="14">communicator</text>' +
+            '<rect x="470" y="60" width="120" height="70" rx="8" fill="#14202b"/><text x="530" y="100" fill="#d7ecff" text-anchor="middle" font-size="15">ARC</text>' +
+            '<path d="M130 80 C 250 20, 350 20, 470 80" fill="none" stroke="' + (st.ip ? "#1e6b3a" : "#8d1d18") + '" stroke-width="5" stroke-dasharray="' + (st.ip ? "0" : "8 6") + '"/><text x="300" y="30" text-anchor="middle" font-size="14">IP (broadband router) ' + (st.ip ? "✓" : "✗") + "</text>" +
+            (st.dual ? '<path d="M130 110 C 250 170, 350 170, 470 110" fill="none" stroke="' + (st.g4 ? "#1e6b3a" : "#8d1d18") + '" stroke-width="5" stroke-dasharray="' + (st.g4 ? "0" : "8 6") + '"/><text x="300" y="180" text-anchor="middle" font-size="14">4G mobile ' + (st.g4 ? "✓" : "✗") + "</text>" : "") + "</svg>" +
+            '<div class="status-big ' + status[1] + '" style="animation:none">' + status[0] + "</div>" +
+            '<div class="opt-row"><button class="btn' + (!st.ip ? " bad" : "") + '" data-p="ip">' + (st.ip ? "Unplug the router (IP fails)" : "Restore IP") + "</button>" + (st.dual ? '<button class="btn' + (!st.g4 ? " bad" : "") + '" data-p="g4">' + (st.g4 ? "Lose 4G signal" : "Restore 4G") + "</button>" : "") + '<button class="btn primary" data-send="1">Send a test alarm</button></div>' +
+            '<div class="arc">' + (st.out.join("\n") || "(no signals yet)") + "</div></div>" +
+            '<aside class="aside card prose"><p><strong>Alarm transmission system (ATS)</strong>: the communicator and its paths to the ARC. Signals include alarm, hold-up, confirmed alarm, tamper, set, unset, mains fail, battery fault and path faults.</p><p>A <strong>CSL DualCom</strong> is a dual-path communicator that sends by IP and 4G. The ARC watches both paths, so if one fails it is reported and alarms still get through on the other.</p><p class="muted">The ATS category (SP2, DP2 and so on) must match the notification option in the design proposal. Confirm what the communicator and ARC support.</p></aside></div>';
+        }
+        b.addEventListener("click", function (e) {
+          var t = e.target.closest("[data-m]"); if (t) { st.dual = t.dataset.m === "dual"; st.out.unshift("Communicator changed to " + (st.dual ? "dual path IP + 4G" : "single path IP")); draw(); return; }
+          t = e.target.closest("[data-p]"); if (t) { st[t.dataset.p] = !st[t.dataset.p]; st.out.unshift((t.dataset.p === "ip" ? "IP path " : "4G path ") + (st[t.dataset.p] ? "restored" : "FAILED: ARC logs a path fault")); draw(); return; }
+          if (e.target.closest("[data-send]")) { var via = st.ip ? "IP" : (st.dual && st.g4 ? "4G" : null); st.out.unshift(via ? "Test alarm delivered to the ARC via " + via + (st.dual && !(st.ip && st.g4) ? " (other path down)" : "") : "Test alarm NOT delivered: no working path!"); draw(); }
+        });
+        draw();
+      }
+    ]);
+  }
+});
+
+addSection({
+  id: "o5out", out: 5, kicker: "Outcome 5", nav: "Sounders and outputs", scored: true,
+  title: "Warning devices and outputs: SAB, SCB and output types",
+  blurb: "Trigger an external sounder, cut its cable, open the lid and run out the bell time. Then match each job to the right type of output.",
+  render: function (el) {
+    return tabs(el, ["1 External sounder", "2 Choose the output", "3 Output functions"], [
+      function (b) {
+        var st = { type: "SAB", alarm: false, hold: true, lid: false, mins: 0, bt: 15, strobe: false, log: [] };
+        function self() { return !st.hold; }
+        function draw() {
+          var sounding = (st.alarm && st.mins < st.bt) || (self() && st.mins < st.bt);
+          var src = !sounding ? "–" : self() ? "Bell's own battery (self-activated)" : st.type === "SAB" ? "Panel supply" : "Bell's own battery";
+          var load = sounding && !self() && st.type === "SAB" ? "High (sounder current from the panel PSU)" : "Low (hold-off / trickle charge only)";
+          b.innerHTML = '<div class="work tasks-first"><div class="stack"><div class="opt-row"><button class="btn' + (st.type === "SAB" ? " on" : "") + '" data-t="SAB">SAB (self-activating bell)</button><button class="btn' + (st.type === "SCB" ? " on" : "") + '" data-t="SCB">SCB (self-contained bell)</button></div>' +
+            '<div class="row2"><svg viewBox="0 0 200 220" style="width:100%;max-width:260px"><rect x="30" y="10" width="140" height="190" rx="14" fill="' + (st.lid ? "#d9d0c1" : "#f7f3ea") + '" stroke="#1c1915" stroke-width="3"/><rect x="60" y="30" width="80" height="22" rx="5" fill="' + (st.strobe || sounding ? "#2196f3" : "#90a4ae") + '"' + (st.strobe || sounding ? ' style="filter:drop-shadow(0 0 8px #64b5f6)"' : "") + "/>" +
+            '<circle cx="100" cy="120" r="44" fill="' + (sounding ? "#c62828" : "#c6a15b") + '"/><text x="100" y="126" text-anchor="middle" font-size="18" fill="#fff" font-weight="700">' + (sounding ? "🔊" : "BELL") + "</text>" + (st.lid ? '<text x="100" y="190" text-anchor="middle" font-size="13" fill="#8d1d18" font-weight="700">LID OFF</text>' : "") + "</svg>" +
+            '<div class="stack"><div class="msg"><strong>Sounder:</strong> ' + (sounding ? "SOUNDING" : st.mins >= st.bt && (st.alarm || self()) ? "Stopped: bell time reached" : "quiet") + "<br><strong>Strobe:</strong> " + (st.strobe || sounding ? "flashing" : "off") + "<br><strong>Powered from:</strong> " + src + "<br><strong>Panel PSU load:</strong> " + load + "<br><strong>Minutes sounding:</strong> " + st.mins + " (bell time " + st.bt + " min)</div>" +
+            '<div class="table-wrap"><table><tr><th>Terminal</th><th>Now</th></tr><tr><td>+12 V hold-off</td><td>' + (st.hold ? "present" : "<strong>LOST</strong>") + "</td></tr><tr><td>0 V</td><td>" + (st.hold ? "connected" : "<strong>cut</strong>") + "</td></tr><tr><td>Bell trigger</td><td>" + (st.alarm ? "changed state (alarm)" : "normal") + "</td></tr><tr><td>Strobe trigger</td><td>" + (st.alarm ? "on" : "off") + "</td></tr><tr><td>Tamper return</td><td>" + (st.lid || !st.hold ? "<strong>OPEN: panel tamper</strong>" : "closed") + "</td></tr></table></div></div></div>" +
+            '<div class="opt-row"><button class="btn' + (st.alarm ? " bad" : "") + '" data-a="alarm">' + (st.alarm ? "Panel: alarm reset" : "Panel: alarm (trigger the bell)") + '</button><button class="btn' + (!st.hold ? " bad" : "") + '" data-a="hold">' + (st.hold ? "Cut the bell cable" : "Repair the cable") + '</button><button class="btn' + (st.lid ? " bad" : "") + '" data-a="lid">' + (st.lid ? "Refit the lid" : "Take the lid off") + '</button><button class="btn" data-a="time">+5 minutes</button><label>Bell time <select id="bt">' + [5, 10, 15, 20].map(function (x) { return "<option" + (x === st.bt ? " selected" : "") + ">" + x + "</option>"; }).join("") + "</select> min</label></div>" +
+            (st.bt > 15 ? '<div class="msg bad">20 minutes is too long. In the UK the external sounder must cut off after no more than 15 minutes.</div>' : "") +
+            '<div class="log">' + (st.log.join("\n") || "(events show here)") + "</div></div>" +
+            '<aside class="aside card prose"><p><strong>SAB</strong>: in a normal alarm the sounder is powered from the panel. Its battery is kept charged by the panel and takes over if the cable is cut.</p><p><strong>SCB</strong>: the sounder is powered from its own battery every time. The panel only trickle-charges it, so the load on the panel PSU is lower. Useful with several sounders or a small PSU.</p><p>Both self-activate from their own battery if the hold-off is lost. The strobe can be set to keep flashing after the sounder stops, so the keyholder can find the alarm.</p><p class="muted">Terminal names vary between makes: check the manual.</p></aside></div>';
+        }
+        b.addEventListener("click", function (e) {
+          var t = e.target.closest("[data-t]"); if (t) { st.type = t.dataset.t; draw(); return; }
+          t = e.target.closest("[data-a]"); if (!t) return;
+          var a = t.dataset.a;
+          if (a === "alarm") { st.alarm = !st.alarm; st.mins = 0; if (st.alarm) { st.strobe = true; st.log.unshift("Panel alarm: bell trigger changes state. " + (st.type === "SAB" ? "SAB sounds using power from the panel." : "SCB sounds from its own battery.")); } else { st.log.unshift("Alarm reset at the panel. Strobe stops when reset."); st.strobe = false; } }
+          if (a === "hold") { st.hold = !st.hold; st.mins = 0; if (!st.hold) { st.strobe = true; st.log.unshift("Cable cut: hold-off lost. The bell knows it has been attacked and self-activates from its own battery. Tamper return opens too."); } else st.log.unshift("Cable repaired. Hold-off restored; bell battery recharging."); }
+          if (a === "lid") { st.lid = !st.lid; st.log.unshift(st.lid ? "Lid removed: tamper return opens. Panel shows tamper (24 h)." : "Lid refitted."); }
+          if (a === "time") { if ((st.alarm || !st.hold) && st.mins < st.bt) { st.mins = Math.min(st.bt, st.mins + 5); if (st.mins >= st.bt) st.log.unshift("Bell time reached: the sounder stops automatically. The strobe keeps flashing (latched)."); } else st.log.unshift("5 minutes pass."); }
+          draw();
+        });
+        b.addEventListener("change", function (e) { if (e.target.id === "bt") { st.bt = +e.target.value; draw(); } });
+        draw();
+      },
+      function (b) {
+        matchActivity(b, "o5out", [
+          { q: "Feed 12 V DC to the PIRs and keypads", a: "AUX output", why: "The AUX output is fused or current-limited; keep the total load within the PSU rating." },
+          { q: "Switch 230 V floodlights on in an alarm", a: "Relay (voltage-free contacts)", why: "Use a relay rated for the mains load, in its own enclosure. Keep mains and alarm wiring separate." },
+          { q: "Light a small 12 V 'set' LED by the final exit door, wired from +12 V to the output", a: "Transistor output (switched negative)", why: "The transistor switches its terminal to 0 V when on. It is not voltage-free and only carries a small current." },
+          { q: "Start the external sounder in an alarm", a: "Trigger output", why: "The bell trigger can be programmed as positive or negative, applied or removed, to match the sounder." },
+          { q: "Switch a separate circuit, such as a door release on its own PSU, with no voltage from the panel", a: "Relay (voltage-free contacts)", why: "Relay contacts are voltage-free: C, NO and NC." },
+          { q: "Turn on detector LEDs so the engineer can walk test", a: "Transistor output (switched negative)", why: "The walk test line is usually a low-current transistor output, or done over the bus." }
+        ], ["AUX output", "Relay (voltage-free contacts)", "Transistor output (switched negative)", "Trigger output"], "Pick the type of panel output for each job.");
+      },
+      function (b) {
+        matchActivity(b, "o5out", [
+          { q: "Turns on detector LEDs so the engineer can check coverage", a: "Walk test", why: "Walk test every detector at commissioning and every maintenance visit." },
+          { q: "Tells detectors the system is set, so the first one to alarm latches its LED", a: "Set / latch line", why: "Shows which device caused the alarm. Many bus detectors do this over the bus." },
+          { q: "Shows the user the system has set or unset, e.g. a light by the door or a strobe flash", a: "Set / unset indicator", why: "Helps prevent false alarms at setting and unsetting." },
+          { q: "Sends alarms and faults to the ARC by IP and 4G", a: "Communicator", why: "e.g. a CSL DualCom dual-path communicator." },
+          { q: "Switches lights on in an alarm or on setting", a: "Lighting circuit", why: "Via a relay rated for the load." },
+          { q: "Drives the external warning device and internal sounders", a: "Sounders and strobes", why: "Bell delay and bell time apply to the external sounder." },
+          { q: "Shows how well each wireless device reaches the panel", a: "Signal strength (wireless)", why: "Check before fixing; record at commissioning and maintenance." },
+          { q: "Reports a low battery in a wireless device before it stops working", a: "Battery test (wireless)", why: "Replace with the exact battery type in the manual." }
+        ], ["Walk test", "Set / latch line", "Set / unset indicator", "Communicator", "Lighting circuit", "Sounders and strobes", "Signal strength (wireless)", "Battery test (wireless)"], "Match each output function from the unit specification.");
+      }
+    ]);
+  }
+});
+
+/* ================= FAULT FINDING ================= */
+addSection({
+  id: "fault", out: 0, kicker: "All outcomes", nav: "Fault-finding scenarios", scored: true,
+  title: "Fault-finding scenarios",
+  blurb: "Ten call-outs on Galaxy, Texecom, Orisec, Ajax and CSL systems. Read the symptoms and the meter, then find the cause.",
+  render: function (el) {
+    mcqActivity(el, "fault", [
+      { q: "<strong>Texecom Premier Elite, zone wiring Double Pole/EOL (4K7/2K2).</strong> The customer can't set: 'Z03 active'. The door is shut. You isolate the zone and read <strong>6.9 kΩ</strong>.", c: ["The alarm contact is open: check the magnet lines up with the reed (door dropped, magnet loose)", "The cable is shorted", "The 2K2 EOL resistor is missing", "The panel fuse has blown"], a: 0, w: "6K9 = 2K2 EOL + 4K7 across the open alarm contact. The panel sees an alarm. Realign or replace the contact and check the release distance." },
+      { q: "<strong>Honeywell Galaxy Flex, 1k double balanced.</strong> A zone shows tamper all the time. Isolated, it reads <strong>0.3 Ω</strong>. A shelf was put up yesterday.", c: ["A short circuit: probably a fixing or staple through the cable", "The detector is masked", "The door is open", "Normal: Galaxy zones read 0 Ω"], a: 0, w: "Near 0 Ω on an FSL zone is a short. Normal on Galaxy 1k/1k is about 1 kΩ (900–1200 Ω). Trace the cable near the new shelf." },
+      { q: "<strong>Texecom, DEOL 4K7/2K2.</strong> After a takeover of an old Galaxy system, a zone reads <strong>1.0 kΩ</strong> with the door shut and the panel shows a fault.", c: ["The old Galaxy 1k resistors are still fitted: refit Texecom values or set the zone wiring type to match", "The cable is cut", "The PIR is in alarm", "The battery is flat"], a: 0, w: "Each make uses its own values. Fit the values for the panel, or choose the matching zone wiring type in programming." },
+      { q: "<strong>Orisec CP panel, single EOL 2K2.</strong> A zone reads <strong>OL</strong> (open circuit). Is it an alarm or a tamper?", c: ["You can't tell from the reading: single EOL shows both as open. Check the contact, lid and cable", "It is definitely an alarm", "It is definitely a cut cable", "Single EOL can't go open circuit"], a: 0, w: "That's the weakness of single EOL. Double EOL (Orisec uses 2K2 and 4K7) lets the panel tell alarm from tamper." },
+      { q: "The keypad at the far end of a 60 m bus run resets every time the external sounder operates. At the keypad you measure <strong>10.6 V</strong> during an alarm.", c: ["Voltage drop on the long cable: double up the power cores or fit a power expander near the keypad", "The keypad is faulty", "The sounder is wired backwards", "The bell time is too long"], a: 0, w: "More current in alarm means more voltage drop (V = I × R). Check the keypad's minimum working voltage in its manual." },
+      { q: "<strong>Ajax system.</strong> A MotionProtect in the garage keeps showing 'lost connection'. The Ajax PRO app shows <strong>1 bar</strong> or none.", c: ["Poor radio signal through the metal door: move it, or add a ReX 2 range extender", "The detector is masked", "The PIR needs a bigger battery", "Ajax devices don't work in garages"], a: 0, w: "Aim for two or three bars. Check signal strength before you fix a device, and record it." },
+      { q: "The external sounder went off on its own at 3 am and the panel showed 'bell tamper'. In the morning you find the bell cable has been cut by a builder.", c: ["The hold-off was lost, so the bell self-activated from its own battery: repair the cable and test", "The panel sent a false alarm", "The bell battery has failed", "The strobe trigger is wired wrong"], a: 0, w: "That's how SAB and SCB bells protect themselves. Repair, then test hold-off, triggers and tamper return." },
+      { q: "During a maintenance visit you pull the mains. The panel reports a battery fault within minutes. Off load the battery reads 12.8 V, but it falls quickly under load. It is 5 years old.", c: ["The battery has aged and lost capacity: replace it with the right size and date it", "The charger voltage is too high", "This is normal", "Fit a bigger fuse"], a: 0, w: "A good open-circuit voltage doesn't prove capacity. The panel's battery load test shows the real condition." },
+      { q: "A <strong>CSL DualCom</strong> site: the ARC reports an 'IP path fault' but alarms still arrive. What is going on?", c: ["The IP path has failed (router off or broadband down); alarms are going by 4G, the other path", "Both paths have failed", "The panel is in engineer mode", "The ARC has the wrong URN"], a: 0, w: "That's why dual path is used. Fix the IP path: the fault must be cleared, not ignored." },
+      { q: "A shop gets false alarms most sunny afternoons from a PIR facing a large south-facing window.", c: ["Sunlight and heat are fooling the PIR: re-site it away from the window or fit a dual-tech detector", "The PIR is the wrong grade for the shop", "The entry time is too short", "The bell delay is set wrongly"], a: 0, w: "Avoid heaters, vents, direct sunlight and windows. Under BS 8473 the cause of every false alarm should be found, recorded and fixed." }
+    ], { intro: "Ten call-outs. Read the symptoms, then choose the most likely cause." });
+  }
+});
+
+/* ================= SELF-CHECK QUIZZES ================= */
+var QUIZ = {
+  1: [
+    { q: "What is the current edition of PD 6662?", c: ["PD 6662:2017", "PD 6662:2010", "PD 6662:2004", "PD 6662:2021"], a: 0, w: "PD 6662:2010 was withdrawn on 31 May 2019." },
+    { q: "What does PD 6662 do?", c: ["Explains how the BS EN 50131 series is applied in the UK", "Sets out fire alarm design", "Lists police response times", "Covers CCTV recording"], a: 0, w: "PD = Published Document: the UK scheme." },
+    { q: "Which document replaced DD 243?", c: ["BS 8243", "BS 9263", "BS 8473", "BS EN 50131-3"], a: 0, w: "DD 243 → BS 8243:2010 → BS 8243:2021." },
+    { q: "Which code of practice covers commissioning, maintenance and remote support?", c: ["BS 9263", "BS 8243", "BS 8473", "PD 6662"], a: 0, w: "BS 9263:2016 replaced DD 263." },
+    { q: "Which code of practice is written specifically for managing false alarms?", c: ["BS 8473", "BS 9263", "BS EN 50131-6", "BS 8243 only"], a: 0, w: "BS 8473:2018. The unit spec names BS 8243 too, so learn both." },
+    { q: "Most homes and small low-risk shops are normally which grade?", c: ["Grade 2", "Grade 1", "Grade 3", "Grade 4"], a: 0, w: "Grade 3 is most commercial premises; Grade 4 is high risk." },
+    { q: "A Grade 3 system has one Grade 2 detector. What is the system grade?", c: ["Grade 2 at best", "Grade 3", "Grade 2.5", "It depends on the panel"], a: 0, w: "The lowest-graded component sets the system grade." },
+    { q: "An external sounder on an exposed gable wall needs which environmental class?", c: ["Class IV", "Class I", "Class II", "Class III"], a: 0, w: "Class IV: outdoors and exposed." },
+    { q: "Which of these changed in BS 8243:2021?", c: ["Sequential confirmation is no longer compulsory", "Single-push hold-up devices became compulsory", "Bell time was raised to 30 minutes", "ARC handling was added"], a: 0, w: "Any confirmation method, or a mix, can be used. Single-push HDs should not be used." },
+    { q: "Which document is produced before installation and agreed with the client?", c: ["System design proposal", "As-fitted document", "Commissioning checklist", "Maintenance record"], a: 0, w: "It states the grade, environmental class, notification option, devices, setting/unsetting method and more." }
+  ],
+  2: [
+    { q: "Why are closed-circuit (NC) loops preferred for detection?", c: ["A cut cable stops the current, which looks like an alarm, so it is detected", "They use less cable", "They don't need a panel", "They can't be shorted"], a: 0, w: "In an open circuit a cut cable looks healthy." },
+    { q: "On a Texecom Premier Elite zone wired Double Pole/EOL, which resistor goes across the alarm contact?", c: ["4K7", "2K2", "1K", "No resistor"], a: 0, w: "4K7 across the alarm contact, 2K2 end of line." },
+    { q: "A Galaxy Flex zone with the default 1k/1k wiring is healthy. About what does it read?", c: ["1 kΩ", "2 kΩ", "0 Ω", "Open circuit"], a: 0, w: "About 1 kΩ healthy, about 2 kΩ in alarm." },
+    { q: "A Texecom DEOL zone reads about 6.9 kΩ. What does the panel see?", c: ["Alarm (contact open)", "Healthy", "Short-circuit tamper", "Masked"], a: 0, w: "2K2 + 4K7 = 6K9." },
+    { q: "What is the main weakness of double pole wiring with no resistors?", c: ["The alarm pair can be shorted out without the panel knowing", "It needs 12 cores", "It can't have a tamper", "It only works on wireless"], a: 0, w: "That's why FSL (EOL) wiring is used at higher grades." },
+    { q: "At Grade 3, what extra tamper protection do most wired devices need?", c: ["Detection of removal from the mounting (back tamper)", "A second lid", "A key lock", "Nothing extra"], a: 0, w: "Junction boxes and magnetic contacts are the exceptions." },
+    { q: "How is a shunt switch wired to a door contact?", c: ["In parallel, so it bridges the contact when on", "In series", "Across the EOL resistor only", "To the bell trigger"], a: 0, w: "With the shunt on, opening the door doesn't open the zone." },
+    { q: "Which zone type completes setting when its door is closed?", c: ["Final exit", "24 hour", "Hold-up", "Tamper"], a: 0, w: "Closing the final exit door is a reliable way to complete setting." },
+    { q: "Which is the least reliable way to complete setting?", c: ["A timed exit on its own", "Closing the final exit door", "A shunt lock on the final exit door", "A push-to-set button outside"], a: 0, w: "Normally only used on lower-grade systems where agreed." },
+    { q: "Which of these is a BS 8243 way to unset?", c: ["Unset before entry with a prox tag or fob outside", "Leave the system set and open the door", "Switch off the mains", "Remove the bell fuse"], a: 0, w: "Other methods: prevent entry until unset, entry with confirmation disabled, remote unsetting by app/ARC." }
+  ],
+  3: [
+    { q: "Why is a PIR called 'passive'?", c: ["It sends nothing out; it senses changes in infrared from warm bodies", "It needs no power", "It only works when the system is unset", "It is wireless"], a: 0, w: "A microwave detector is active: it sends out a signal." },
+    { q: "Which way of walking is a PIR least sensitive to?", c: ["Straight towards the detector", "Across the detection zones", "Diagonally", "Running"], a: 0, w: "Site PIRs to look across the likely intruder route." },
+    { q: "Why is microwave rarely used on its own indoors?", c: ["It sees through plasterboard, glass and thin timber", "It can't see people", "It is too cheap", "It needs mains power"], a: 0, w: "It can pick up movement outside the room." },
+    { q: "In a dual-technology detector, what must happen for an alarm?", c: ["Both the PIR and the microwave must trigger", "Either sensor triggers", "Three sensors trigger", "The lens is covered"], a: 0, w: "Tested to BS EN 50131-2-4." },
+    { q: "What does an anti-mask detector do?", c: ["Reports to the panel if it is covered or sprayed", "Ignores pets", "Detects glass breaking", "Works without a battery"], a: 0, w: "Tri-tech usually means dual-tech plus anti-masking." },
+    { q: "What is the 'release distance' of a door contact?", c: ["How far the door opens before the reeds open", "How far the cable can run", "The gap needed to fit it", "How far the magnet can be from the panel"], a: 0, w: "Typically about 1.5 × the operating distance: check the data sheet." },
+    { q: "Why are most hold-up devices dual push?", c: ["To reduce accidental operation", "To make them louder", "To save battery", "So they can be used to set the alarm"], a: 0, w: "BS 8243:2021 no longer allows single-push HDs on police-response systems." },
+    { q: "How should you test an acoustic glass break detector?", c: ["With the manufacturer's glass break tester", "By breaking a window", "By clapping", "With a multimeter on Ω"], a: 0, w: "The tester plays the correct sound pattern." },
+    { q: "What radio band do UK intruder wireless devices such as Ajax normally use?", c: ["868 MHz", "2.4 GHz", "433 MHz only", "5 GHz"], a: 0, w: "Wire-free equipment is tested to BS EN 50131-5-3." },
+    { q: "What must you do before fixing a wireless detector?", c: ["Check and record the signal strength", "Remove its battery", "Put it in walk test", "Fit an EOL resistor"], a: 0, w: "In the Ajax PRO app aim for two or three bars." }
+  ],
+  4: [
+    { q: "What is the standards name for the control panel?", c: ["CIE: control and indicating equipment", "ACE: ancillary control equipment", "WD: warning device", "ATS"], a: 0, w: "Tested to BS EN 50131-3 (2026 edition)." },
+    { q: "A multiplex panel's data bus is usually how many cores?", c: ["4: power + and − and two data", "2", "6", "12"], a: 0, w: "Galaxy uses +12 V, 0 V, A and B." },
+    { q: "Where should the panel's mains supply come from?", c: ["An unswitched fused spur, labelled", "A 13 A plug", "A lighting circuit", "The bell box"], a: 0, w: "So it can't be turned off by mistake." },
+    { q: "About what voltage is a panel's regulated AUX supply?", c: ["13.7 V DC", "230 V AC", "5 V DC", "24 V AC"], a: 0, w: "It is fused or current-limited." },
+    { q: "Using PD 6662, what standby time do you use for a Grade 3 system?", c: ["24 hours", "12 hours", "8 hours", "60 hours"], a: 0, w: "Grades 1 and 2: 12 h. Grades 3 and 4: 24 h." },
+    { q: "Standby 0.35 A for 24 h plus alarm 0.85 A for 15 min, × 1.25. Which battery?", c: ["12 Ah", "7 Ah", "17 Ah", "38 Ah"], a: 0, w: "(8.4 + 0.21) × 1.25 = 10.8 Ah → 12 Ah." },
+    { q: "0.3 A at the end of 50 m of cable at 0.08 Ω per metre per core. What is the voltage drop?", c: ["2.4 V", "1.2 V", "4.0 V", "0.24 V"], a: 0, w: "R = 2 × 50 × 0.08 = 8 Ω; 0.3 × 8 = 2.4 V." },
+    { q: "The AUX load is more than the panel can supply. What is the best fix?", c: ["Fit a power expander or standalone PSU to BS EN 50131-6", "Fit a bigger fuse", "Turn up the transformer", "Remove the battery"], a: 0, w: "Wire the PSU's fault outputs back to the panel." },
+    { q: "What is the bell delay used for?", c: ["To let the ARC get the signal before the external sounder starts", "To make the bell louder", "To give the user time to leave", "To test the battery"], a: 0, w: "Only used where the alarm is signalled to an ARC." },
+    { q: "Name one advantage of cloud apps for the installer.", c: ["Remote programming and diagnostics with fewer call-outs", "No need for passwords", "No standards apply", "The panel needs no power"], a: 0, w: "Remote access must be secure and agreed in writing with the client." }
+  ],
+  5: [
+    { q: "Which of these is an input?", c: ["A hold-up device", "An external sounder", "A set indicator", "A communicator trigger"], a: 0, w: "An input is anything terminated into the panel that can change how it operates." },
+    { q: "Are transistor (switched negative) outputs voltage-free?", c: ["No: they switch their terminal to 0 V", "Yes, always", "Only on wireless panels", "Only when unset"], a: 0, w: "Relay outputs are the voltage-free ones." },
+    { q: "What does the +12 V hold-off to an external sounder do?", c: ["Keeps the bell battery charged; if it is lost the bell self-activates", "Starts the strobe", "Tests the PIRs", "Sends a signal to the ARC"], a: 0, w: "The bell knows it has been attacked." },
+    { q: "In an SCB, where does the sounder's alarm power come from?", c: ["Its own battery, every time", "The panel PSU", "The mains", "The communicator"], a: 0, w: "So the load on the panel PSU in alarm is lower." },
+    { q: "What is the UK maximum time an external sounder should sound for?", c: ["15 minutes", "5 minutes", "30 minutes", "No limit"], a: 0, w: "It is set by the standards and codes of practice. The strobe can carry on." },
+    { q: "What does a set/latch line do?", c: ["Tells detectors the system is set so the first one to alarm latches its LED", "Charges the bell battery", "Sends set signals to the ARC", "Locks the door"], a: 0, w: "Shows which device caused the alarm." },
+    { q: "Which output would you use to switch 230 V floodlights?", c: ["A relay rated for the load, in its own enclosure", "The AUX output", "The walk test line", "A transistor output directly"], a: 0, w: "Keep mains and alarm wiring separate." },
+    { q: "Why must PSTN-only communicators be upgraded?", c: ["Openreach is switching off analogue lines; the final date is 31 January 2027", "They are too loud", "They can't send unset signals", "They need 24 V"], a: 0, w: "Upgrade to IP and/or 4G, e.g. a dual-path CSL DualCom." },
+    { q: "A dual-path communicator loses its IP path. What happens?", c: ["Alarms still go by 4G and the ARC logs a path fault", "Nothing can be sent", "The system unsets", "The sounder goes off"], a: 0, w: "That's the point of dual path." },
+    { q: "What does a wireless battery test do?", c: ["Reports a low battery in a device before it stops working", "Charges the device", "Tests the panel fuse", "Checks the bell"], a: 0, w: "Replace with the exact battery type in the manual." }
+  ]
+};
+[1, 2, 3, 4, 5].forEach(function (n) {
+  var titles = { 1: "Standards, codes and grading", 2: "Detection circuits, tamper, shunts and setting", 3: "Detectors, hold-up devices and wireless", 4: "Control panels and power", 5: "Inputs, outputs and warning devices" };
+  addSection({
+    id: "quiz" + n, out: n, kicker: "Outcome " + n + " quiz", nav: "Outcome " + n + " quiz", scored: true,
+    title: "Self-check: " + titles[n],
+    blurb: "Ten questions with instant marking. New order every attempt.",
+    render: function (el) { mcqActivity(el, "quiz" + n, QUIZ[n], { intro: "Ten questions on Outcome " + n + ". Pick an answer to see if you're right. This is practice: the real outcome assessment is closed-book." }); }
+  });
+});
+
+/* ---------- boot ---------- */
+load();
+renderShell();
+var start = (location.hash || "").replace("#", "");
+go(SEC[start] || start === "scores" || start === "help" ? start : "home");
+window.addEventListener("hashchange", function () { var h = (location.hash || "").replace("#", ""); if (h && h !== S.view && (SEC[h] || h === "home" || h === "scores" || h === "help")) go(h); });
+
+
+})();
+</script>
+</body>
+</html>
